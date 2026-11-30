@@ -1,25 +1,39 @@
-# Единая точка сборки ЛР1 (Architecture-as-Code)
-# usage: make build-docs | make lint | make clean | make help
-# Работает в любом POSIX-окружении: Linux, macOS, WSL, Git Bash.
-# Единственная внешняя зависимость — Python 3 (нужен для build-docs.py).
+COMPOSE ?= docker compose
+MAVEN_IMAGE ?= maven:3.9.11-eclipse-temurin-21
+PACT_RUN = docker run --rm -e pact_do_not_track=true -v "$(CURDIR):/workspace" -v tradingcore-lr2-maven:/root/.m2
 
-# Кроссплатформенный поиск интерпретатора: python3 или python.
-PYTHON := $(shell command -v python3 2>/dev/null || command -v python 2>/dev/null || echo python3)
+.PHONY: up down build logs test-api test-rate-limit test-pact test-pact-consumer test-pact-provider build-docs lint
 
-SOURCES := $(wildcard docs/architecture/*.puml docs/architecture/*.cml)
+up:
+	$(COMPOSE) up --build --detach --wait
 
-.PHONY: build-docs lint clean check help
+down:
+	$(COMPOSE) down
 
-build-docs: ## Рендер всех .puml в evidence/ (PNG + SVG через PlantUML-сервер)
-	@$(PYTHON) scripts/build-docs.py
+build:
+	$(COMPOSE) build
 
-lint: ## Проверка синтаксиса PlantUML и CML (штатный линтер)
-	@sh scripts/lint.sh
+logs:
+	$(COMPOSE) logs -f
 
-clean: ## Удалить сгенерированные артефакты
-	$(RM) evidence/*.png evidence/*.svg
+test-api:
+	bash scripts/test-api.sh
 
-check: lint ## Собрать и провалидировать одной целью
+test-rate-limit:
+	bash scripts/test-rate-limit.sh
 
-help: ## Список целей
-	@grep -hE '^# usage|^[a-z-]+:' Makefile | sed 's/ ##/ —/'
+test-pact-consumer:
+	$(PACT_RUN) -w /workspace/src/order-service $(MAVEN_IMAGE) mvn -B -ntp clean test -Dtest=AccountServicePactConsumerTest
+	cp src/order-service/target/pacts/order-service-account-service.json pacts/order-service-account-service.json
+
+test-pact-provider:
+	$(PACT_RUN) -w /workspace/src/account-service $(MAVEN_IMAGE) mvn -B -ntp test -Dtest=AccountServicePactProviderTest
+
+test-pact: test-pact-consumer
+	$(MAKE) test-pact-provider
+
+build-docs:
+	python3 scripts/build-docs.py
+
+lint:
+	sh scripts/lint.sh

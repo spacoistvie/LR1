@@ -18,3 +18,6 @@ venv/
 *.iml
 .vscode/
 *.swp
+
+# ЛР2
+target/

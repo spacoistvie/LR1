@@ -1,0 +1,38 @@
+package com.tradingcore.order.controller;
+
+import com.tradingcore.order.model.CreateOrderRequest;
+import com.tradingcore.order.model.OrderResponse;
+import com.tradingcore.order.service.OrderService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+
+    private final OrderService orderService;
+
+    public OrderController(OrderService orderService) {
+        this.orderService = orderService;
+    }
+
+    @PostMapping
+    public ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody CreateOrderRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.createOrder(request));
+    }
+
+    @GetMapping("/{orderId}")
+    public ResponseEntity<OrderResponse> getOrder(@PathVariable UUID orderId) {
+        return ResponseEntity.ok(orderService.getOrder(orderId));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<OrderResponse>> getOrdersByAccount(@RequestParam UUID accountId) {
+        return ResponseEntity.ok(orderService.getOrdersByAccount(accountId));
+    }
+}

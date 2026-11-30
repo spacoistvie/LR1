@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+title TradingCore. C4 Component для Order Management Service
+
+Container(gateway, "API Gateway", "Spring Cloud Gateway", "Маршрутизирует запросы к API заявок")
+Container(accounts, "Accounts & Billing Service", "Spring Boot", "Возвращает счёт и создаёт резерв")
+
+Container_Boundary(order, "Order Management Service") {
+  Component(controller, "OrderController", "Spring MVC", "Принимает REST-запросы и валидирует DTO")
+  Component(service, "OrderService", "Java", "Проверяет цену, рассчитывает резерв и хранит заявки в памяти")
+  Component(client, "AccountServiceClient", "Spring RestClient", "Вызывает контракт API счетов")
+}
+
+Rel(gateway, controller, "Передаёт запросы /api/orders", "HTTP")
+Rel(controller, service, "Создаёт и читает заявки")
+Rel(service, client, "Получает счёт и резервирует средства")
+Rel(client, accounts, "GET счёта и POST холда", "REST / OpenAPI 3.1")
+@enduml

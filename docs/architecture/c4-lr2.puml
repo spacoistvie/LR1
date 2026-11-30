@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+title TradingCore. C4 Container для лабораторной работы №2
+
+Person(client, "Клиент API", "curl, Swagger UI или HTTP Client")
+
+System_Boundary(tradingcore, "TradingCore / Docker Compose") {
+  Container(gateway, "API Gateway", "Spring Cloud Gateway", "Единая точка входа и ограничение запросов")
+  Container(order, "Order Management Service", "Java 21 / Spring Boot", "Принимает, валидирует и хранит заявки")
+  Container(accounts, "Accounts & Billing Service", "Java 21 / Spring Boot", "Управляет счетами, балансами и резервированием средств")
+  ContainerDb(redis, "Rate Limit Store", "Redis", "Хранит токены и время пополнения по IP")
+}
+
+Rel(client, gateway, "Обращается к API и Swagger UI", "HTTP :8080")
+Rel(gateway, order, "Маршрутизирует /api/orders", "HTTP")
+Rel(gateway, accounts, "Маршрутизирует /api/accounts и /docs", "HTTP")
+Rel(order, accounts, "Читает счёт и резервирует средства под заявку", "REST / OpenAPI 3.1")
+Rel(gateway, redis, "Проверяет и списывает токены", "Redis RESP")
+
+SHOW_LEGEND()
+@enduml

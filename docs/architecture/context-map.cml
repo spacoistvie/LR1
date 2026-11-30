@@ -25,6 +25,9 @@ ContextMap TradingPlatformToBe {
     APIGatewayContext [U,OHS] -> [D] OrderManagementContext : ClientOrders {
         implementationTechnology = "HTTPS/REST, WebSocket, FIX"
     }
+    AccountsAndBillingContext [U,OHS,PL] -> [D] OrderManagementContext : AccountValidationAndHold {
+        implementationTechnology = "REST, OpenAPI 3.1"
+    }
     OrderManagementContext [U,OHS,PL] -> [D] MatchingEngineContext : PlaceOrderCancelOrder {
         implementationTechnology = "Kafka, at-least-once"
     }

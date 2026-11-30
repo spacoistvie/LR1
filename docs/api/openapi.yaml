@@ -1,0 +1,316 @@
+openapi: 3.1.0
+info:
+  title: Accounts & Billing Service API
+  version: 1.0.0
+  description: >
+    REST API для сервиса управления счетами и балансами (Accounts & Billing Service)
+    криптотрейдинговой платформы TradingCore. Предоставляет операции проверки
+    состояния счёта и холдирования средств под открытые заявки.
+
+servers:
+  - url: /
+    description: API Gateway
+
+tags:
+  - name: accounts
+    description: Операции над счетами
+
+paths:
+  /api/accounts/{accountId}:
+    get:
+      operationId: getAccount
+      summary: Получить информацию о счёте
+      description: Возвращает данные счёта включая балансы и статус
+      tags:
+        - accounts
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Счёт найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponse'
+        '400':
+          description: Некорректный идентификатор счёта
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Счёт не найден
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Исчерпан лимит запросов на API Gateway
+          headers:
+            Retry-After:
+              description: Задержка перед повторным запросом в секундах
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/accounts/{accountId}/hold:
+    post:
+      operationId: holdFunds
+      summary: Холдирование средств
+      description: >
+        Блокирует (холдирует) указанные средства на счёте под открытую заявку.
+        Повтор с тем же orderId, суммой и валютой возвращает исходный результат.
+        При недостаточном балансе или повторе с изменёнными параметрами возвращает 400.
+      tags:
+        - accounts
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldRequest'
+      responses:
+        '200':
+          description: Средства успешно холдированы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HoldResponse'
+        '400':
+          description: Недостаточно средств или невалидный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Счёт не найден
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Исчерпан лимит запросов на API Gateway
+          headers:
+            Retry-After:
+              description: Задержка перед повторным запросом в секундах
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /api/accounts:
+    post:
+      operationId: createAccount
+      summary: Создать новый счёт
+      description: Создаёт торговый счёт. Каждый начальный баланс по умолчанию равен нулю.
+      tags:
+        - accounts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountRequest'
+      responses:
+        '201':
+          description: Счёт успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponse'
+        '400':
+          description: Невалидный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: Исчерпан лимит запросов на API Gateway
+          headers:
+            Retry-After:
+              description: Задержка перед повторным запросом в секундах
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+components:
+  schemas:
+    AccountResponse:
+      type: object
+      required:
+        - id
+        - userId
+        - status
+        - fiatBalance
+        - cryptoBalance
+        - heldFiat
+        - heldCrypto
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор счёта
+        userId:
+          type: string
+          format: uuid
+          description: Идентификатор пользователя
+        status:
+          type: string
+          enum: [ACTIVE, FROZEN, CLOSED]
+          description: Статус счёта
+        fiatBalance:
+          type: number
+          description: Общий баланс в USD, включая холдированные средства
+          minimum: 0
+        cryptoBalance:
+          type: number
+          description: Общий баланс в BTC, включая холдированные средства
+          minimum: 0
+        heldFiat:
+          type: number
+          description: Холдированный FIAT под открытые заявки
+          minimum: 0
+        heldCrypto:
+          type: number
+          description: Холдированный крипто под открытые заявки
+          minimum: 0
+
+    CreateAccountRequest:
+      type: object
+      required:
+        - userId
+      properties:
+        userId:
+          type: string
+          format: uuid
+          description: Идентификатор пользователя
+        initialFiat:
+          type: number
+          description: Начальный FIAT баланс (опционально)
+          minimum: 0
+          default: 0
+        initialCrypto:
+          type: number
+          description: Начальный крипто баланс (опционально)
+          minimum: 0
+          default: 0
+
+    HoldRequest:
+      type: object
+      required:
+        - orderId
+        - amount
+        - currency
+      properties:
+        orderId:
+          type: string
+          format: uuid
+          description: Идентификатор заявки, под которую холдируются средства
+        amount:
+          type: number
+          description: Сумма для холдирования
+          exclusiveMinimum: 0
+        currency:
+          type: string
+          enum: [USD, BTC]
+          description: Валюта холдирования
+
+    HoldResponse:
+      type: object
+      required:
+        - accountId
+        - orderId
+        - heldAmount
+        - currency
+        - remainingBalance
+      properties:
+        accountId:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        heldAmount:
+          type: number
+          description: Сумма, успешно холдированная
+        currency:
+          type: string
+          enum: [USD, BTC]
+        remainingBalance:
+          type: number
+          description: Оставшийся доступный баланс после холдирования
+
+    ProblemDetails:
+      type: object
+      description: Стандарт ошибок RFC 7807 (Problem Details for HTTP APIs)
+      required:
+        - type
+        - title
+        - status
+        - detail
+        - instance
+      properties:
+        type:
+          type: string
+          format: uri
+          description: URI-идентификатор типа проблемы
+          example: "https://tradingcore.io/errors/insufficient-funds"
+        title:
+          type: string
+          description: Краткое описание ошибки
+          example: "Insufficient funds"
+        status:
+          type: integer
+          format: int32
+          description: HTTP-статус код
+          example: 400
+        detail:
+          type: string
+          description: Подробное описание ошибки
+          example: "Account balance 100.00 USD is less than requested hold amount 500.00 USD"
+        instance:
+          type: string
+          format: uri-reference
+          description: URI конкретного инцидента ошибки
+          example: "/api/accounts/abc-123/hold"

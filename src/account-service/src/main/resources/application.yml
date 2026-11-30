@@ -1,0 +1,19 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: account-service
+  jackson:
+    deserialization:
+      fail-on-numbers-for-enums: true
+      fail-on-trailing-tokens: true
+  web:
+    resources:
+      static-locations: file:/app/contracts/
+
+springdoc:
+  swagger-ui:
+    path: /docs
+    url: /openapi.yaml
+    disable-swagger-default-url: true

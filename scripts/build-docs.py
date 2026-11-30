@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build-docs: рендер PlantUML-диаграмм через PlantUML-сервер в evidence/.
+"""build-docs: рендер PlantUML-диаграмм в evidence/ локально (PLANTUML_JAR) или через PlantUML-сервер.
 
 Единая точка сборки документации (`make build-docs`).
 Каждый .puml из docs/architecture/ валидируется и рендерится в PNG и SVG.
@@ -8,6 +8,9 @@ import sys
 import zlib
 import base64
 import pathlib
+import os
+import subprocess
+import tempfile
 import urllib.request
 
 GITHUB = "https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master"
@@ -29,10 +32,20 @@ def encode(text: str) -> str:
 
 def render(name: str, fmt: str) -> bytes:
     src = (PUML_DIR / name).read_text(encoding="utf-8")
+    if jar := os.environ.get("PLANTUML_JAR"):
+        with tempfile.TemporaryDirectory() as work:
+            diagram = pathlib.Path(work) / name
+            diagram.write_text(src, encoding="utf-8")
+            subprocess.run(
+                ["java", "-Djava.awt.headless=true", "-jar", jar, "-charset", "UTF-8", f"-t{fmt}", str(diagram)],
+                stdout=subprocess.DEVNULL,
+                check=True,
+            )
+            return diagram.with_suffix(f".{fmt}").read_bytes()
     for line in src.splitlines():
         if line.startswith("!include"):
             url = line.split(maxsplit=1)[1].strip()
-            assert url.startswith(WHITELIST), f"нештатный include: {url}"
+            assert url.startswith(WHITELIST) or (url.startswith("<C4/") and url.endswith(">")), f"нештатный include: {url}"
     url = f"https://www.plantuml.com/plantuml/{fmt}/{encode(src)}"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (build-docs)"})
     with urllib.request.urlopen(req) as resp:

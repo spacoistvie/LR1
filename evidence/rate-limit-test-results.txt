@@ -1,0 +1,28 @@
+bash scripts/test-rate-limit.sh
+TradingCore | Token Bucket в Redis
+Один IP, общий лимит маршрутов: 5 запросов/с, ёмкость 5.
+
+Запрос 01  /api/orders    HTTP 200
+Запрос 02  /api/accounts  HTTP 429
+Запрос 03  /api/orders    HTTP 200
+Запрос 04  /api/accounts  HTTP 429
+Запрос 05  /api/orders    HTTP 429
+Запрос 06  /api/accounts  HTTP 200
+Запрос 07  /api/orders    HTTP 200
+Запрос 08  /api/accounts  HTTP 429
+Запрос 09  /api/orders    HTTP 429
+Запрос 10  /api/accounts  HTTP 429
+Запрос 11  /api/orders    HTTP 200
+Запрос 12  /api/accounts  HTTP 429
+Запрос 13  /api/orders    HTTP 429
+Запрос 14  /api/accounts  HTTP 429
+Запрос 15  /api/orders    HTTP 429
+Запрос 16  /api/accounts  HTTP 429
+Запрос 17  /api/orders    HTTP 429
+Запрос 18  /api/accounts  HTTP 429
+Запрос 19  /api/orders    HTTP 429
+Запрос 20  /api/accounts  HTTP 429
+
+Итог: 5 HTTP 200, 15 HTTP 429.
+ProblemDetails: Too Many Requests, status=429
+После пополнения корзины: HTTP 200.

@@ -1,0 +1,33 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: account-api
+          uri: http://account-service:8080
+          predicates:
+            - Path=/api/accounts,/api/accounts/**
+          filters: &rateLimiter
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 5
+                redis-rate-limiter.burstCapacity: 5
+                key-resolver: "#{@ipKeyResolver}"
+        - id: order-api
+          uri: http://order-service:8080
+          predicates:
+            - Path=/api/orders,/api/orders/**
+          filters: *rateLimiter
+        - id: account-docs
+          uri: http://account-service:8080
+          predicates:
+            - Path=/docs,/swagger-ui/**,/v3/api-docs/swagger-config,/openapi.yaml
+
+  data:
+    redis:
+      host: redis
+      port: 6379

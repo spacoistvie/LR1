@@ -1,5 +1,5 @@
-@startuml C4 Container — Crypto Trading Platform (TradingCore)
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+@startuml c4-container
+!include <C4/C4_Container>
 
 LAYOUT_WITH_LEGEND()
 
@@ -12,7 +12,7 @@ System_Boundary(tradingcore, "TradingCore") {
 
   Container(web, "Web Trading Terminal", "React SPA", "Терминал трейдера: стакан, заявки, портфель")
   Container(mobile, "Mobile App", "Kotlin/Swift", "Мобильный торговый интерфейс")
-  Container(gateway, "API Gateway", "Kong (HTTPS)", "Аутентификация (JWT/mTLS), rate limiting, маршрутизация")
+  Container(gateway, "API Gateway", "Kong (целевая архитектура) / Spring Cloud Gateway (ЛР2)", "Аутентификация (JWT/mTLS), rate limiting, маршрутизация")
 
   Container(order_mgmt, "Order Management Service", "Java 21 / Spring Boot", "Валидация заявок, статусы, клиентские приказы")
   Container(matching, "Matching Engine", "Rust / tokio", "Матчинг заявок, инкрементальный стакан (Order Book), аудит-лог")
@@ -21,6 +21,7 @@ System_Boundary(tradingcore, "TradingCore") {
   Container(risk, "Risk & Compliance Service", "Kotlin", "Превентивные лимиты, маржа, KYC/AML-правила")
   Container(notifications, "Notification Service", "Node.js", "E-mail, SMS, push и мессенджеры")
 
+  ContainerDb(rate_redis, "Rate Limit Store (ЛР2)", "Redis", "Состояние корзин токенов по IP")
   ContainerDb(orders_db, "Order DB", "PostgreSQL", "Заявки, приказы, статусы")
   ContainerDb(audit_db, "Matching Audit Store", "Apache Cassandra", "Журнал матчинга и полный снапшот стакана")
   ContainerDb(md_db, "Market History", "ClickHouse", "История трейдов и свечи")
@@ -37,6 +38,9 @@ Rel(market_maker, gateway, "FIX-подключение (50k rps)", "FIX / gRPC")
 Rel(web, gateway, "REST/WSS", "HTTPS")
 Rel(mobile, gateway, "REST/WSS", "HTTPS")
 Rel(gateway, order_mgmt, "Роутинг приказов", "HTTPS/REST")
+Rel(gateway, accounts, "Роутинг запросов к счетам (ЛР2)", "REST")
+Rel(gateway, rate_redis, "Проверяет и списывает токены (ЛР2)", "Redis RESP")
+Rel(order_mgmt, accounts, "Проверяет счёт и резервирует средства (ЛР2)", "REST")
 Rel(gateway, market_data, "Подписка на стакан/трейды", "WebSocket")
 
 Rel(order_mgmt, kafka, "OrderAccepted / OrderCancelled", "Kafka (at-least-once)")

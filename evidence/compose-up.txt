@@ -1,0 +1,240 @@
+docker compose up --build --detach --wait
+ Image tradingcore-lr2-account-service Building
+ Image tradingcore-lr2-order-service Building
+ Image tradingcore-lr2-api-gateway Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.90kB done
+#1 DONE 0.0s
+
+#2 [order-service internal] load build definition from Dockerfile
+#2 transferring dockerfile: 384B 0.0s done
+#2 DONE 0.1s
+
+#3 [api-gateway internal] load build definition from Dockerfile
+#3 transferring dockerfile: 382B 0.0s done
+#3 DONE 0.1s
+
+#4 [account-service internal] load build definition from Dockerfile
+#4 transferring dockerfile: 386B 0.0s done
+#4 DONE 0.1s
+
+#5 [order-service internal] load metadata for docker.io/library/maven:3.9.11-eclipse-temurin-21
+#5 DONE 0.1s
+
+#6 [api-gateway internal] load metadata for docker.io/library/eclipse-temurin:21-jre-alpine
+#6 DONE 0.9s
+
+#7 [api-gateway internal] load .dockerignore
+#7 transferring context: 48B 0.0s done
+#7 DONE 0.0s
+
+#8 [account-service internal] load .dockerignore
+#8 transferring context: 48B done
+#8 DONE 0.0s
+
+#9 [order-service internal] load .dockerignore
+#9 transferring context: 48B done
+#9 DONE 0.0s
+
+#10 [api-gateway internal] load build context
+#10 DONE 0.0s
+
+#11 [account-service internal] load build context
+#11 DONE 0.0s
+
+#12 [order-service internal] load build context
+#12 DONE 0.0s
+
+#13 [account-service stage-1 1/3] FROM docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+#13 resolve docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 0.0s done
+#13 resolve docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 0.0s done
+#13 DONE 0.0s
+
+#14 [api-gateway build 1/5] FROM docker.io/library/maven:3.9.11-eclipse-temurin-21@sha256:6fdc855a6ed81d288ca7ca37ac6ff5e9308b612485c0801d70b25a858c83d237
+#14 resolve docker.io/library/maven:3.9.11-eclipse-temurin-21@sha256:6fdc855a6ed81d288ca7ca37ac6ff5e9308b612485c0801d70b25a858c83d237 0.0s done
+#14 DONE 0.1s
+
+#12 [order-service internal] load build context
+#12 transferring context: 2.33kB done
+#12 DONE 0.0s
+
+#10 [api-gateway internal] load build context
+#10 transferring context: 741B done
+#10 DONE 0.0s
+
+#11 [account-service internal] load build context
+#11 transferring context: 5.98kB done
+#11 DONE 0.0s
+
+#15 [order-service build 5/5] RUN --mount=type=cache,id=tradingcore-order-service,target=/root/.m2 mvn -B -ntp package -Dmaven.test.skip=true
+#15 CACHED
+
+#16 [order-service build 3/5] COPY pom.xml .
+#16 CACHED
+
+#17 [order-service build 4/5] COPY src ./src
+#17 CACHED
+
+#18 [order-service stage-1 2/3] WORKDIR /app
+#18 CACHED
+
+#19 [order-service stage-1 3/3] COPY --from=build /app/target/*.jar app.jar
+#19 CACHED
+
+#20 [account-service build 2/5] WORKDIR /app
+#20 CACHED
+
+#21 [order-service] exporting to image
+#21 exporting layers 0.0s done
+#21 ...
+
+#22 [account-service build 3/5] COPY pom.xml .
+#22 CACHED
+
+#23 [api-gateway build 5/5] RUN --mount=type=cache,id=tradingcore-api-gateway,target=/root/.m2 mvn -B -ntp package -Dmaven.test.skip=true
+#23 CACHED
+
+#18 [api-gateway stage-1 2/3] WORKDIR /app
+#18 CACHED
+
+#20 [api-gateway build 2/5] WORKDIR /app
+#20 CACHED
+
+#24 [api-gateway build 4/5] COPY src ./src
+#24 CACHED
+
+#25 [api-gateway build 3/5] COPY pom.xml .
+#25 CACHED
+
+#26 [api-gateway stage-1 3/3] COPY --from=build /app/target/*.jar app.jar
+#26 CACHED
+
+#27 [account-service build 4/5] COPY src ./src
+#27 DONE 0.1s
+
+#21 [order-service] exporting to image
+#21 exporting manifest sha256:4a1c20fa117be59d9dca9351c7e213d86830dccf4b545c5df4c0908b19c697d9 done
+#21 exporting config sha256:89ddfa9df7940d5a5cedae366a68c5f65e5b0921f20be2307c50635fa0874e38 done
+#21 exporting attestation manifest sha256:d2658c0e1d0cad18a8b8c74bd81187d092e0e0c4da32315ac36cab9c70802ea8 0.0s done
+#21 exporting manifest list sha256:4b60ba0c27894a97ceeea18e9cc80ea62c9065eb83a3a6174b12518a0e3aab6b 0.1s done
+#21 naming to docker.io/library/tradingcore-lr2-order-service:latest
+#21 naming to docker.io/library/tradingcore-lr2-order-service:latest 0.0s done
+#21 unpacking to docker.io/library/tradingcore-lr2-order-service:latest 0.0s done
+#21 DONE 0.3s
+
+#28 [api-gateway] exporting to image
+#28 exporting layers done
+#28 exporting manifest sha256:9f98a1f8ec1387dcf5ae1531f207639f883b7e9840172fc11dbc4bba871c7793 0.0s done
+#28 exporting config sha256:52456142cd3619588bea32367412bff4ad59832c679033182c9814fef34fc444 done
+#28 exporting attestation manifest sha256:734bcb6ef6b7e034ddb814eec2b1528d02e040e06ffebf05773140907abc0a52 0.1s done
+#28 exporting manifest list sha256:f4dddfe514720403da1d3d18067833b952c02a968e6e2db19c51fcaa9fe5e6c7 0.0s done
+#28 naming to docker.io/library/tradingcore-lr2-api-gateway:latest done
+#28 unpacking to docker.io/library/tradingcore-lr2-api-gateway:latest 0.0s done
+#28 DONE 0.3s
+
+#29 [account-service build 5/5] RUN --mount=type=cache,id=tradingcore-account-service,target=/root/.m2 mvn -B -ntp package -Dmaven.test.skip=true
+#29 ...
+
+#30 [order-service] resolving provenance for metadata file
+#30 DONE 0.0s
+
+#31 [api-gateway] resolving provenance for metadata file
+#31 DONE 0.0s
+
+#29 [account-service build 5/5] RUN --mount=type=cache,id=tradingcore-account-service,target=/root/.m2 mvn -B -ntp package -Dmaven.test.skip=true
+#29 1.525 [INFO] Scanning for projects...
+#29 1.779 [INFO]
+#29 1.779 [INFO] ------------------< com.tradingcore:account-service >-------------------
+#29 1.779 [INFO] Building Accounts & Billing Service 1.0.0
+#29 1.779 [INFO]   from pom.xml
+#29 1.780 [INFO] --------------------------------[ jar ]---------------------------------
+#29 2.572 [INFO]
+#29 2.572 [INFO] --- resources:3.3.1:resources (default-resources) @ account-service ---
+#29 2.730 [INFO] Copying 1 resource from src/main/resources to target/classes
+#29 2.746 [INFO] Copying 0 resource from src/main/resources to target/classes
+#29 2.746 [INFO]
+#29 2.746 [INFO] --- compiler:3.13.0:compile (default-compile) @ account-service ---
+#29 2.889 [INFO] Recompiling the module because of changed source code.
+#29 2.900 [INFO] Compiling 16 source files with javac [debug parameters release 21] to target/classes
+#29 4.139 [INFO]
+#29 4.140 [INFO] --- resources:3.3.1:testResources (default-testResources) @ account-service ---
+#29 4.146 [INFO] Not copying test resources
+#29 4.146 [INFO]
+#29 4.146 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ account-service ---
+#29 4.150 [INFO] Not compiling test sources
+#29 4.151 [INFO]
+#29 4.154 [INFO] --- surefire:3.2.5:test (default-test) @ account-service ---
+#29 4.438 [INFO] Tests are skipped.
+#29 4.439 [INFO]
+#29 4.439 [INFO] --- jar:3.4.2:jar (default-jar) @ account-service ---
+#29 4.726 [INFO] Building jar: /app/target/account-service-1.0.0.jar
+#29 4.858 [INFO]
+#29 4.859 [INFO] --- spring-boot:3.3.4:repackage (repackage) @ account-service ---
+#29 5.662 [INFO] Replacing main artifact /app/target/account-service-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#29 5.662 [INFO] The original artifact has been renamed to /app/target/account-service-1.0.0.jar.original
+#29 5.663 [INFO] ------------------------------------------------------------------------
+#29 5.663 [INFO] BUILD SUCCESS
+#29 5.663 [INFO] ------------------------------------------------------------------------
+#29 5.665 [INFO] Total time:  4.158 s
+#29 5.666 [INFO] Finished at: 2026-11-30T15:29:18Z
+#29 5.666 [INFO] ------------------------------------------------------------------------
+#29 DONE 5.8s
+
+#18 [account-service stage-1 2/3] WORKDIR /app
+#18 CACHED
+
+#32 [account-service stage-1 3/3] COPY --from=build /app/target/*.jar app.jar
+#32 DONE 0.1s
+
+#33 [account-service] exporting to image
+#33 exporting layers
+#33 exporting layers 1.0s done
+#33 exporting manifest sha256:501e65b134169acb257adc15dd0fda4057e3733907ad1b901aa03425060dcd1c
+#33 exporting manifest sha256:501e65b134169acb257adc15dd0fda4057e3733907ad1b901aa03425060dcd1c done
+#33 exporting config sha256:33cc852cbf1d3b334c3c587bb6b3c9a203d9f9ac23afdc6820da464ffe53a9f2 done
+#33 exporting attestation manifest sha256:0f8494847fe2f6559d6d3807df36a4c45d43b38368b677df161e11c1c0021bf9 0.0s done
+#33 exporting manifest list sha256:7df551dc870428ecc6c6f79f0a6f6d1c61c5cfb0e9930111b142ad504fe25dad done
+#33 naming to docker.io/library/tradingcore-lr2-account-service:latest done
+#33 unpacking to docker.io/library/tradingcore-lr2-account-service:latest
+#33 unpacking to docker.io/library/tradingcore-lr2-account-service:latest 0.2s done
+#33 DONE 1.3s
+
+#34 [account-service] resolving provenance for metadata file
+#34 DONE 0.0s
+ Image tradingcore-lr2-account-service Built
+ Image tradingcore-lr2-order-service Built
+ Image tradingcore-lr2-api-gateway Built
+ Network tradingcore-lr2_default Creating
+ Network tradingcore-lr2_default Created
+ Container tradingcore-lr2-account-service-1 Creating
+ Container tradingcore-lr2-redis-1 Creating
+ Container tradingcore-lr2-account-service-1 Created
+ Container tradingcore-lr2-order-service-1 Creating
+ Container tradingcore-lr2-redis-1 Created
+ Container tradingcore-lr2-order-service-1 Created
+ Container tradingcore-lr2-api-gateway-1 Creating
+ Container tradingcore-lr2-api-gateway-1 Created
+ Container tradingcore-lr2-account-service-1 Starting
+ Container tradingcore-lr2-redis-1 Starting
+ Container tradingcore-lr2-redis-1 Started
+ Container tradingcore-lr2-account-service-1 Started
+ Container tradingcore-lr2-account-service-1 Waiting
+ Container tradingcore-lr2-account-service-1 Healthy
+ Container tradingcore-lr2-order-service-1 Starting
+ Container tradingcore-lr2-order-service-1 Started
+ Container tradingcore-lr2-order-service-1 Waiting
+ Container tradingcore-lr2-redis-1 Waiting
+ Container tradingcore-lr2-account-service-1 Waiting
+ Container tradingcore-lr2-redis-1 Healthy
+ Container tradingcore-lr2-account-service-1 Healthy
+ Container tradingcore-lr2-order-service-1 Healthy
+ Container tradingcore-lr2-api-gateway-1 Starting
+ Container tradingcore-lr2-api-gateway-1 Started
+ Container tradingcore-lr2-api-gateway-1 Waiting
+ Container tradingcore-lr2-redis-1 Waiting
+ Container tradingcore-lr2-account-service-1 Waiting
+ Container tradingcore-lr2-order-service-1 Waiting
+ Container tradingcore-lr2-redis-1 Healthy
+ Container tradingcore-lr2-account-service-1 Healthy
+ Container tradingcore-lr2-order-service-1 Healthy
+ Container tradingcore-lr2-api-gateway-1 Healthy

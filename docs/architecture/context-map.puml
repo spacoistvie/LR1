@@ -1,4 +1,4 @@
-@startuml Context Map — TradingCore (визуализация context-map.cml)
+@startuml context-map
 title Контекстная карта (Context Map) платформы TradingCore — state = TO_BE
 
 hide stereotype
@@ -34,6 +34,7 @@ package "Supporting / External Systems" {
 ' --- Отношения из ContextMap (Context Mapper DSL) ---
 ' Стрелка идёт от upstream к downstream; ACL — на стороне downstream, SK — симметричная связь.
 gateway_ctx -[bold]-> order_ctx : U -> D, OHS\nClientOrders (HTTPS/REST, WebSocket, FIX)
+accounts_ctx -[bold]-> order_ctx : U -> D, OHS/PL\nAccount API: счёт и холд (REST, OpenAPI 3.1)
 order_ctx -[bold]-> matching_ctx : U -> D, OHS/PL\nPlaceOrder/Cancel (Kafka)\nCustomer-Supplier
 order_ctx -[bold]-> risk_ctx : U -> D, PL\nOrderAccepted / PreTradeValidation
 matching_ctx -[bold]-> md_ctx : U -> D, OHS/PL\nTradeExecuted / BookUpdated (Kafka)

@@ -1,0 +1,51 @@
+name: tradingcore-lr2
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  account-service:
+    build: ./src/account-service
+    volumes:
+      - ./docs/api/openapi.yaml:/app/contracts/openapi.yaml:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/accounts/550e8400-e29b-41d4-a716-446655440000"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+      start_period: 10s
+
+  order-service:
+    build: ./src/order-service
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/orders?accountId=550e8400-e29b-41d4-a716-446655440000"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+      start_period: 10s
+    depends_on:
+      account-service:
+        condition: service_healthy
+
+  api-gateway:
+    build: ./src/api-gateway
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/openapi.yaml"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+      start_period: 10s
+    depends_on:
+      redis:
+        condition: service_healthy
+      account-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy

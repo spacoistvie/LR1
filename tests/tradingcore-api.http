@@ -1,0 +1,81 @@
+# Для параллельной проверки ответа 429 выполните make test-rate-limit.
+
+### Account Service — Get Account
+GET http://localhost:8080/api/accounts/550e8400-e29b-41d4-a716-446655440000
+Accept: application/json
+
+### Account Service — Create Account
+POST http://localhost:8080/api/accounts
+Content-Type: application/json
+
+{
+  "userId": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+  "initialFiat": 5000,
+  "initialCrypto": 0.5
+}
+
+### Account Service — Hold Funds (success)
+POST http://localhost:8080/api/accounts/550e8400-e29b-41d4-a716-446655440000/hold
+Content-Type: application/json
+
+{
+  "orderId": "11111111-2222-3333-4444-555555555555",
+  "amount": 500.00,
+  "currency": "USD"
+}
+
+### Account Service — Hold Funds (insufficient → 400)
+POST http://localhost:8080/api/accounts/550e8400-e29b-41d4-a716-446655440000/hold
+Content-Type: application/json
+
+{
+  "orderId": "11111111-2222-3333-4444-555555555556",
+  "amount": 999999999,
+  "currency": "USD"
+}
+
+### Account Service — Not Found (404)
+GET http://localhost:8080/api/accounts/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+### Order Service — Create Limit Order (BUY)
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{
+  "accountId": "550e8400-e29b-41d4-a716-446655440000",
+  "symbol": "BTC/USD",
+  "side": "BUY",
+  "type": "LIMIT",
+  "quantity": 0.01,
+  "price": 50000
+}
+
+### Order Service — Missing accountId (400)
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{
+  "symbol": "BTC/USD",
+  "side": "BUY",
+  "type": "LIMIT",
+  "quantity": 0.01
+}
+
+### Order Service — Not Found (404)
+GET http://localhost:8080/api/orders/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+### Заявки по демонстрационному счёту
+GET http://localhost:8080/api/orders?accountId=550e8400-e29b-41d4-a716-446655440000
+Accept: application/json
+
+### Некорректный JSON → 400 application/problem+json
+POST http://localhost:8080/api/accounts
+Content-Type: application/json
+
+{"userId":
+
+### Ошибочный UUID → 400 application/problem+json
+GET http://localhost:8080/api/accounts/invalid-uuid
+Accept: application/problem+json
