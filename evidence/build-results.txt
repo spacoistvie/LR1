@@ -1,0 +1,116 @@
+Дата проверки: 01.12.2026
+Среда: macOS arm64, Java 21.0.13.1.1, Maven 3.9.11 и Redis 7.4.2. Сервисы и шлюз запущены локально из собранных JAR.
+
+=== account-service ===
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ------------------< com.tradingcore:account-service >-------------------
+[INFO] Building Accounts & Billing Service 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ account-service ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ account-service ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 16 source files with javac [debug parameters release 21] to target/classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ account-service ---
+[INFO] Not copying test resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ account-service ---
+[INFO] Not compiling test sources
+[INFO]
+[INFO] --- surefire:3.2.5:test (default-test) @ account-service ---
+[INFO] Tests are skipped.
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ account-service ---
+[INFO] Building jar: <папка лабораторной>/src/account-service/target/account-service-1.0.0.jar
+[INFO]
+[INFO] --- spring-boot:3.3.4:repackage (repackage) @ account-service ---
+[INFO] Replacing main artifact <папка лабораторной>/src/account-service/target/account-service-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <папка лабораторной>/src/account-service/target/account-service-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:46 min
+[INFO] Finished at: 2026-12-01T22:09:35+04:00
+[INFO] ------------------------------------------------------------------------
+
+=== order-service ===
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -------------------< com.tradingcore:order-service >--------------------
+[INFO] Building Order Management Service 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ order-service ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ order-service ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 18 source files with javac [debug parameters release 21] to target/classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ order-service ---
+[INFO] Not copying test resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ order-service ---
+[INFO] Not compiling test sources
+[INFO]
+[INFO] --- surefire:3.2.5:test (default-test) @ order-service ---
+[INFO] Tests are skipped.
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ order-service ---
+[INFO] Building jar: <папка лабораторной>/src/order-service/target/order-service-1.0.0.jar
+[INFO]
+[INFO] --- spring-boot:3.3.4:repackage (repackage) @ order-service ---
+[INFO] Replacing main artifact <папка лабораторной>/src/order-service/target/order-service-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <папка лабораторной>/src/order-service/target/order-service-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:44 min
+[INFO] Finished at: 2026-12-01T22:09:33+04:00
+[INFO] ------------------------------------------------------------------------
+
+=== api-gateway ===
+[INFO] Scanning for projects...
+[INFO]
+[INFO] --------------------< com.tradingcore:api-gateway >---------------------
+[INFO] Building API Gateway 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ api-gateway ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ api-gateway ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 3 source files with javac [debug parameters release 21] to target/classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ api-gateway ---
+[INFO] Not copying test resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ api-gateway ---
+[INFO] Not compiling test sources
+[INFO]
+[INFO] --- surefire:3.2.5:test (default-test) @ api-gateway ---
+[INFO] Tests are skipped.
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ api-gateway ---
+[INFO] Building jar: <папка лабораторной>/src/api-gateway/target/api-gateway-1.0.0.jar
+[INFO]
+[INFO] --- spring-boot:3.3.4:repackage (repackage) @ api-gateway ---
+[INFO] Replacing main artifact <папка лабораторной>/src/api-gateway/target/api-gateway-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <папка лабораторной>/src/api-gateway/target/api-gateway-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:47 min
+[INFO] Finished at: 2026-12-01T22:09:36+04:00
+[INFO] ------------------------------------------------------------------------

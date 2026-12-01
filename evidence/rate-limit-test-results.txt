@@ -1,28 +1,47 @@
-bash scripts/test-rate-limit.sh
-TradingCore | Token Bucket в Redis
-Один IP, общий лимит маршрутов: 5 запросов/с, ёмкость 5.
+Дата проверки: 01.12.2026
+Среда: macOS arm64, Java 21.0.13.1.1, Maven 3.9.11 и Redis 7.4.2. Сервисы и шлюз запущены локально из собранных JAR.
 
-Запрос 01  /api/orders    HTTP 200
-Запрос 02  /api/accounts  HTTP 429
-Запрос 03  /api/orders    HTTP 200
-Запрос 04  /api/accounts  HTTP 429
-Запрос 05  /api/orders    HTTP 429
-Запрос 06  /api/accounts  HTTP 200
-Запрос 07  /api/orders    HTTP 200
-Запрос 08  /api/accounts  HTTP 429
-Запрос 09  /api/orders    HTTP 429
-Запрос 10  /api/accounts  HTTP 429
-Запрос 11  /api/orders    HTTP 200
-Запрос 12  /api/accounts  HTTP 429
-Запрос 13  /api/orders    HTTP 429
-Запрос 14  /api/accounts  HTTP 429
-Запрос 15  /api/orders    HTTP 429
-Запрос 16  /api/accounts  HTTP 429
-Запрос 17  /api/orders    HTTP 429
-Запрос 18  /api/accounts  HTTP 429
-Запрос 19  /api/orders    HTTP 429
-Запрос 20  /api/accounts  HTTP 429
+=== Прогон 1 ===
+COMPOSE="docker compose" bash scripts/test-rate-limit.sh
+TradingCore | Общая корзина Token Bucket для одного IP
+Замеры Redis TIME: 1796148599.028901 — 1796148599.116499.
+Запрос 01 /api/accounts  HTTP 200
+Запрос 02 /api/accounts  HTTP 200
+Запрос 03 /api/accounts  HTTP 200
+Запрос 04 /api/accounts  HTTP 200
+Запрос 05 /api/accounts  HTTP 200
+Запрос 06 /api/accounts  HTTP 429
+Запрос 07 /api/orders    HTTP 429
+Итог в пределах одной секунды Redis: 5 HTTP 200 и 2 HTTP 429.
+Оба ответа 429 содержат ProblemDetails, application/problem+json и Retry-After: 1.
+После пополнения /api/orders: HTTP 200, осталось 4 токена.
 
-Итог: 5 HTTP 200, 15 HTTP 429.
-ProblemDetails: Too Many Requests, status=429
-После пополнения корзины: HTTP 200.
+=== Прогон 2 ===
+COMPOSE="docker compose" bash scripts/test-rate-limit.sh
+TradingCore | Общая корзина Token Bucket для одного IP
+Замеры Redis TIME: 1796148602.030124 — 1796148602.065693.
+Запрос 01 /api/accounts  HTTP 200
+Запрос 02 /api/accounts  HTTP 200
+Запрос 03 /api/accounts  HTTP 200
+Запрос 04 /api/accounts  HTTP 200
+Запрос 05 /api/accounts  HTTP 200
+Запрос 06 /api/accounts  HTTP 429
+Запрос 07 /api/orders    HTTP 429
+Итог в пределах одной секунды Redis: 5 HTTP 200 и 2 HTTP 429.
+Оба ответа 429 содержат ProblemDetails, application/problem+json и Retry-After: 1.
+После пополнения /api/orders: HTTP 200, осталось 4 токена.
+
+=== Прогон 3 ===
+COMPOSE="docker compose" bash scripts/test-rate-limit.sh
+TradingCore | Общая корзина Token Bucket для одного IP
+Замеры Redis TIME: 1796148604.375224 — 1796148604.419286.
+Запрос 01 /api/accounts  HTTP 200
+Запрос 02 /api/accounts  HTTP 200
+Запрос 03 /api/accounts  HTTP 200
+Запрос 04 /api/accounts  HTTP 200
+Запрос 05 /api/accounts  HTTP 200
+Запрос 06 /api/accounts  HTTP 429
+Запрос 07 /api/orders    HTTP 429
+Итог в пределах одной секунды Redis: 5 HTTP 200 и 2 HTTP 429.
+Оба ответа 429 содержат ProblemDetails, application/problem+json и Retry-After: 1.
+После пополнения /api/orders: HTTP 200, осталось 4 токена.

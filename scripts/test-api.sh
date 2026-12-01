@@ -19,16 +19,22 @@ check() {
         cat "$body" >&2
         exit 1
     fi
-    if [[ "$status" == 400 || "$status" == 404 ]]; then
-        grep -qi '^content-type: application/problem+json' "$headers"
-        python3 - "$body" "$status" <<'PY'
+    if [[ "$status" == 4* ]]; then
+        tr -d '\r' < "$headers" | grep -Eqi '^content-type: application/problem\+json([[:space:]]*;|[[:space:]]*$)'
+        python3 - "$body" "$status" "${!#}" <<'PY'
 import json, sys
+from urllib.parse import urlsplit
 
 with open(sys.argv[1]) as response:
     problem = json.load(response)
 assert problem["status"] == int(sys.argv[2]), problem
-assert all(problem.get(key) for key in ("type", "title", "detail", "instance")), problem
+assert all(isinstance(problem.get(key), str) and problem[key]
+           for key in ("type", "title", "detail", "instance")), problem
+assert problem["instance"] == urlsplit(sys.argv[3]).path, problem
 PY
+        if [[ "$status" == 405 ]]; then
+            tr -d '\r' < "$headers" | grep -Eqi '^allow:.*[ ,]POST([ ,]|$)'
+        fi
     fi
     printf '[PASS] %s — HTTP %s\n' "$label" "$actual"
     passed=$((passed + 1))
@@ -118,5 +124,45 @@ post 400 'Заявка без accountId' /api/orders '{"symbol":"BTC/USD","side"
 post 400 'SELL LIMIT без price' /api/orders \
     "$(printf '{"accountId":"%s","symbol":"BTC/USD","side":"SELL","type":"LIMIT","quantity":0.01}' "$account_id")"
 check 404 'Заявка отсутствует' "$gateway/api/orders/00000000-0000-0000-0000-000000000000"
+
+sleep 1
+check 405 'Accounts: неподдерживаемый метод PATCH' -X PATCH "$gateway/api/accounts"
+check 405 'Orders: неподдерживаемый метод PATCH' -X PATCH "$gateway/api/orders"
+check 415 'Accounts: неподдерживаемый Content-Type' -H 'Content-Type: text/plain' --data-binary '{}' "$gateway/api/accounts"
+check 415 'Orders: неподдерживаемый Content-Type' -H 'Content-Type: text/plain' --data-binary '{}' "$gateway/api/orders"
+
+order_with_field() {
+    local key="$1" value="$2"
+    python3 -c 'import json, sys; order = json.loads(sys.argv[1]); order[sys.argv[2]] = json.loads(sys.argv[3]); print(json.dumps(order))' \
+        "$order_data" "$key" "$value"
+}
+
+sleep 1
+post 400 'Числовой side' /api/orders "$(order_with_field side 0)"
+post 400 'Числовой type' /api/orders "$(order_with_field type 0)"
+post 400 'Строковый порядковый номер вместо side' /api/orders "$(order_with_field side '"0"')"
+post 400 'Строковый порядковый номер вместо type' /api/orders "$(order_with_field type '"0"')"
+post 400 'Неизвестный side' /api/orders "$(order_with_field side '"HOLD"')"
+
+sleep 1
+post 400 'Число вместо symbol' /api/orders "$(order_with_field symbol 123)"
+post 400 'Строка вместо quantity' /api/orders "$(order_with_field quantity '"0.01"')"
+post 400 'Логическое значение вместо price' /api/orders "$(order_with_field price true)"
+post 400 'Массив вместо type' /api/orders "$(order_with_field type '["LIMIT"]')"
+post 400 'Объект вместо accountId' /api/orders "$(order_with_field accountId '{}')"
+
+sleep 1
+post 400 'Некорректный UUID в теле заявки' /api/orders "$(order_with_field accountId '"invalid-uuid"')"
+post 400 'Сокращённый UUID в теле заявки' /api/orders "$(order_with_field accountId '"1-1-1-1-1"')"
+post 400 'Base64 вместо UUID в теле заявки' /api/orders "$(order_with_field accountId '"AAAAAAAAAAAAAAAAAAAAAA=="')"
+check 400 'Сокращённый UUID в пути заявки' "$gateway/api/orders/1-1-1-1-1"
+check 400 'Некорректный UUID в query-параметре' "$gateway/api/orders?accountId=invalid-uuid"
+
+sleep 1
+check 400 'Сокращённый UUID в query-параметре' "$gateway/api/orders?accountId=1-1-1-1-1"
+check 400 'Некорректный UUID в пути заявки' "$gateway/api/orders/invalid-uuid"
+post 400 'Число вместо UUID в теле заявки' /api/orders "$(order_with_field accountId 123)"
+post 400 'Повреждённый JSON заявки' /api/orders '{"accountId":'
+post 400 'Лишний JSON после тела заявки' /api/orders "$order_data {}"
 
 printf '\nИтог: %d запросов прошли, 0 ошибок.\n' "$passed"

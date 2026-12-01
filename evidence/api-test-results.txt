@@ -1,3 +1,6 @@
+Дата проверки: 01.12.2026
+Среда: macOS arm64, Java 21.0.13.1.1, Maven 3.9.11 и Redis 7.4.2. Сервисы и шлюз запущены локально из собранных JAR.
+
 bash scripts/test-api.sh
 TradingCore | API и валидация через Gateway
 
@@ -32,5 +35,29 @@ TradingCore | API и валидация через Gateway
 [PASS] Заявка без accountId — HTTP 400
 [PASS] SELL LIMIT без price — HTTP 400
 [PASS] Заявка отсутствует — HTTP 404
+[PASS] Accounts: неподдерживаемый метод PATCH — HTTP 405
+[PASS] Orders: неподдерживаемый метод PATCH — HTTP 405
+[PASS] Accounts: неподдерживаемый Content-Type — HTTP 415
+[PASS] Orders: неподдерживаемый Content-Type — HTTP 415
+[PASS] Числовой side — HTTP 400
+[PASS] Числовой type — HTTP 400
+[PASS] Строковый порядковый номер вместо side — HTTP 400
+[PASS] Строковый порядковый номер вместо type — HTTP 400
+[PASS] Неизвестный side — HTTP 400
+[PASS] Число вместо symbol — HTTP 400
+[PASS] Строка вместо quantity — HTTP 400
+[PASS] Логическое значение вместо price — HTTP 400
+[PASS] Массив вместо type — HTTP 400
+[PASS] Объект вместо accountId — HTTP 400
+[PASS] Некорректный UUID в теле заявки — HTTP 400
+[PASS] Сокращённый UUID в теле заявки — HTTP 400
+[PASS] Base64 вместо UUID в теле заявки — HTTP 400
+[PASS] Сокращённый UUID в пути заявки — HTTP 400
+[PASS] Некорректный UUID в query-параметре — HTTP 400
+[PASS] Сокращённый UUID в query-параметре — HTTP 400
+[PASS] Некорректный UUID в пути заявки — HTTP 400
+[PASS] Число вместо UUID в теле заявки — HTTP 400
+[PASS] Повреждённый JSON заявки — HTTP 400
+[PASS] Лишний JSON после тела заявки — HTTP 400
 
-Итог: 31 запросов прошли, 0 ошибок.
+Итог: 55 запросов прошли, 0 ошибок.

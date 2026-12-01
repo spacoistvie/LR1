@@ -1,3 +1,5 @@
+Архивный запуск от 30.11.2026, до исправлений от 01.12.2026.
+
 docker compose up --build --detach --wait
  Image tradingcore-lr2-account-service Building
  Image tradingcore-lr2-order-service Building

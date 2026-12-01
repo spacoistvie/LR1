@@ -6,6 +6,8 @@ info:
     REST API для сервиса управления счетами и балансами (Accounts & Billing Service)
     криптотрейдинговой платформы TradingCore. Предоставляет операции проверки
     состояния счёта и холдирования средств под открытые заявки.
+    Для известного пути с неподдерживаемым HTTP-методом возвращается
+    405 с заголовком Allow и телом application/problem+json.
 
 servers:
   - url: /
@@ -110,6 +112,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '429':
           description: Исчерпан лимит запросов на API Gateway
           headers:
@@ -155,6 +159,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '429':
           description: Исчерпан лимит запросов на API Gateway
           headers:
@@ -175,6 +181,13 @@ paths:
                 $ref: '#/components/schemas/ProblemDetails'
 
 components:
+  responses:
+    UnsupportedMediaType:
+      description: Неподдерживаемый Content-Type запроса
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
   schemas:
     AccountResponse:
       type: object

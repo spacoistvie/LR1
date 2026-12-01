@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: order-service
+  jackson:
+    deserialization:
+      fail-on-numbers-for-enums: true
+      fail-on-trailing-tokens: true
 
 account-service:
   url: http://account-service:8080

@@ -1,0 +1,19 @@
+Дата проверки: 01.12.2026
+Docker Engine 29.10.1 (Docker Desktop 4.101.0) ответил на запрос /version.
+Команда compose config --quiet завершилась с кодом 0.
+
+Команда запуска:
+$ make up
+<временный бинарник Compose> -p tradingcore-lr2-review up --build --detach --wait
+ Image redis:7.4-alpine Pulling 
+time="2026-12-01T22:16:00+04:00" level=warning msg="could not use the Docker Hub session from Docker Desktop, using Docker CLI credentials instead: retrieve default account metadata: deadline_exceeded: context deadline exceeded"
+ Image redis:7.4-alpine Interrupted 
+make: *** [up] Error 130
+
+Проверка загрузки redis:7.4-alpine напрямую через Docker Engine:
+failed to resolve reference "docker.io/library/redis:7.4-alpine": failed to do request: Head "https://registry-1.docker.io/v2/library/redis/manifests/7.4-alpine": proxyconnect tcp: dial tcp 10.254.254.1:3128: connect: no route to host
+
+Контейнерная сборка и запуск исправленной версии не подтверждены.
+Compose остановлен после ошибки получения базового образа. API, лимит и Pact
+проверены на локальном стенде с Java 21, Maven и Redis. Файл compose-up.txt
+относится к контейнерному запуску предыдущей версии 30.11.2026.

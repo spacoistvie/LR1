@@ -1,4 +1,7 @@
-docker run --rm -e pact_do_not_track=true -v "<каталог проекта>:/workspace" -v tradingcore-lr2-maven:/root/.m2 -w /workspace/src/order-service maven:3.9.11-eclipse-temurin-21 mvn -B -ntp clean test -Dtest=AccountServicePactConsumerTest
+Дата проверки: 01.12.2026
+Среда: macOS arm64, Java 21.0.13.1.1, Maven 3.9.11 и Redis 7.4.2. Сервисы и шлюз запущены локально из собранных JAR.
+
+=== Pact Consumer ===
 [INFO] Scanning for projects...
 [INFO]
 [INFO] -------------------< com.tradingcore:order-service >--------------------
@@ -7,7 +10,7 @@ docker run --rm -e pact_do_not_track=true -v "<каталог проекта>:/w
 [INFO] --------------------------------[ jar ]---------------------------------
 [INFO]
 [INFO] --- clean:3.3.2:clean (default-clean) @ order-service ---
-[INFO] Deleting /workspace/src/order-service/target
+[INFO] Deleting <папка лабораторной>/src/order-service/target
 [INFO]
 [INFO] --- resources:3.3.1:resources (default-resources) @ order-service ---
 [INFO] Copying 1 resource from src/main/resources to target/classes
@@ -15,10 +18,10 @@ docker run --rm -e pact_do_not_track=true -v "<каталог проекта>:/w
 [INFO]
 [INFO] --- compiler:3.13.0:compile (default-compile) @ order-service ---
 [INFO] Recompiling the module because of changed source code.
-[INFO] Compiling 16 source files with javac [debug parameters release 21] to target/classes
+[INFO] Compiling 18 source files with javac [debug parameters release 21] to target/classes
 [INFO]
 [INFO] --- resources:3.3.1:testResources (default-testResources) @ order-service ---
-[INFO] skip non existing resourceDirectory /workspace/src/order-service/src/test/resources
+[INFO] skip non existing resourceDirectory <папка лабораторной>/src/order-service/src/test/resources
 [INFO]
 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ order-service ---
 [INFO] Recompiling the module because of changed dependency.
@@ -31,8 +34,8 @@ docker run --rm -e pact_do_not_track=true -v "<каталог проекта>:/w
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running com.tradingcore.order.AccountServicePactConsumerTest
-15:29:11.675 [main] INFO au.com.dius.pact.consumer.junit5.PactConsumerTestExt$Companion -- Writing pacts out to default directory
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.627 s -- in com.tradingcore.order.AccountServicePactConsumerTest
+22:10:21.590 [main] INFO au.com.dius.pact.consumer.junit5.PactConsumerTestExt$Companion -- Writing pacts out to default directory
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.292 s -- in com.tradingcore.order.AccountServicePactConsumerTest
 [INFO]
 [INFO] Results:
 [INFO]
@@ -41,12 +44,11 @@ docker run --rm -e pact_do_not_track=true -v "<каталог проекта>:/w
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  6.370 s
-[INFO] Finished at: 2026-11-30T15:29:11Z
+[INFO] Total time:  11.891 s
+[INFO] Finished at: 2026-12-01T22:10:21+04:00
 [INFO] ------------------------------------------------------------------------
-cp src/order-service/target/pacts/order-service-account-service.json pacts/order-service-account-service.json
-/Applications/Xcode.app/Contents/Developer/usr/bin/make test-pact-provider
-docker run --rm -e pact_do_not_track=true -v "<каталог проекта>:/workspace" -v tradingcore-lr2-maven:/root/.m2 -w /workspace/src/account-service maven:3.9.11-eclipse-temurin-21 mvn -B -ntp test -Dtest=AccountServicePactProviderTest
+Перенесён свежий контракт: pacts/order-service-account-service.json
+=== Pact Provider ===
 [INFO] Scanning for projects...
 [INFO]
 [INFO] ------------------< com.tradingcore:account-service >-------------------
@@ -59,14 +61,13 @@ docker run --rm -e pact_do_not_track=true -v "<каталог проекта>:/w
 [INFO] Copying 0 resource from src/main/resources to target/classes
 [INFO]
 [INFO] --- compiler:3.13.0:compile (default-compile) @ account-service ---
-[INFO] Recompiling the module because of changed source code.
-[INFO] Compiling 16 source files with javac [debug parameters release 21] to target/classes
+[INFO] Nothing to compile - all classes are up to date.
 [INFO]
 [INFO] --- resources:3.3.1:testResources (default-testResources) @ account-service ---
-[INFO] skip non existing resourceDirectory /workspace/src/account-service/src/test/resources
+[INFO] skip non existing resourceDirectory <папка лабораторной>/src/account-service/src/test/resources
 [INFO]
 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ account-service ---
-[INFO] Recompiling the module because of changed dependency.
+[INFO] Recompiling the module because of added or removed source files.
 [INFO] Compiling 1 source file with javac [debug parameters release 21] to target/test-classes
 [INFO]
 [INFO] --- surefire:3.2.5:test (default-test) @ account-service ---
@@ -76,8 +77,8 @@ docker run --rm -e pact_do_not_track=true -v "<каталог проекта>:/w
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running com.tradingcore.account.AccountServicePactProviderTest
-15:29:18.908 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.tradingcore.account.AccountServicePactProviderTest]: AccountServicePactProviderTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-15:29:19.018 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.tradingcore.account.AccountServiceApplication for test class com.tradingcore.account.AccountServicePactProviderTest
+22:10:25.125 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.tradingcore.account.AccountServicePactProviderTest]: AccountServicePactProviderTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+22:10:25.191 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.tradingcore.account.AccountServiceApplication for test class com.tradingcore.account.AccountServicePactProviderTest
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -88,35 +89,35 @@ docker run --rm -e pact_do_not_track=true -v "<каталог проекта>:/w
 
  :: Spring Boot ::                (v3.3.4)
 
-2026-11-30T15:29:21.019Z  INFO 80 --- [account-service] [           main] c.t.a.AccountServicePactProviderTest     : Starting AccountServicePactProviderTest using Java 21.0.9 with PID 80 (started by root in /workspace/src/account-service)
-2026-11-30T15:29:21.023Z  INFO 80 --- [account-service] [           main] c.t.a.AccountServicePactProviderTest     : No active profile set, falling back to 1 default profile: "default"
-2026-11-30T15:29:23.151Z  INFO 80 --- [account-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
-2026-11-30T15:29:23.172Z  INFO 80 --- [account-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-11-30T15:29:23.172Z  INFO 80 --- [account-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.30]
-2026-11-30T15:29:23.228Z  INFO 80 --- [account-service] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
-2026-11-30T15:29:23.229Z  INFO 80 --- [account-service] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1892 ms
-2026-11-30T15:29:24.033Z  INFO 80 --- [account-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 38205 (http) with context path '/'
-2026-11-30T15:29:24.039Z  INFO 80 --- [account-service] [           main] c.t.a.AccountServicePactProviderTest     : Started AccountServicePactProviderTest in 3.832 seconds (process running for 6.295)
+2026-12-01T22:10:25.837+04:00  INFO 7705 --- [account-service] [           main] c.t.a.AccountServicePactProviderTest     : Starting AccountServicePactProviderTest using Java 21.0.13.1.1 with PID 7705 (started by ilya in <папка лабораторной>/src/account-service)
+2026-12-01T22:10:25.839+04:00  INFO 7705 --- [account-service] [           main] c.t.a.AccountServicePactProviderTest     : No active profile set, falling back to 1 default profile: "default"
+2026-12-01T22:10:26.760+04:00  INFO 7705 --- [account-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-01T22:10:26.773+04:00  INFO 7705 --- [account-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-01T22:10:26.773+04:00  INFO 7705 --- [account-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.30]
+2026-12-01T22:10:26.817+04:00  INFO 7705 --- [account-service] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-01T22:10:26.817+04:00  INFO 7705 --- [account-service] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 821 ms
+2026-12-01T22:10:27.339+04:00  INFO 7705 --- [account-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 60070 (http) with context path '/'
+2026-12-01T22:10:27.350+04:00  INFO 7705 --- [account-service] [           main] c.t.a.AccountServicePactProviderTest     : Started AccountServicePactProviderTest in 1.683 seconds (process running for 2.676)
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-WARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: A Java agent has been loaded dynamically (<временный каталог>/m2/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-2026-11-30T15:29:24.586Z  INFO 80 --- [account-service] [           main] rificationStateChangeExtension$Companion : Invoking state change method 'account exists, account exists with sufficient balance':SETUP
+2026-12-01T22:10:28.400+04:00  INFO 7705 --- [account-service] [           main] rificationStateChangeExtension$Companion : Invoking state change method 'account exists, account exists with sufficient balance':SETUP
 
 Verifying a pact between order-service and account-service
   [Using File ../../pacts/order-service-account-service.json]
   Given account exists with sufficient balance
   a request to hold funds
-2026-11-30T15:29:24.747Z  INFO 80 --- [account-service] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-11-30T15:29:24.748Z  INFO 80 --- [account-service] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-11-30T15:29:24.748Z  INFO 80 --- [account-service] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-01T22:10:28.533+04:00  INFO 7705 --- [account-service] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-01T22:10:28.534+04:00  INFO 7705 --- [account-service] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-01T22:10:28.535+04:00  INFO 7705 --- [account-service] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
     returns a response which
       has status code 200 (OK)
       has a matching body (OK)
-2026-11-30T15:29:24.894Z  WARN 80 --- [account-service] [           main] a.c.d.p.p.DefaultTestResultAccumulator   : Not all of the 2 were verified. The following were missing:
-2026-11-30T15:29:24.895Z  WARN 80 --- [account-service] [           main] a.c.d.p.p.DefaultTestResultAccumulator   :     a request to get an existing account
-2026-11-30T15:29:24.909Z  INFO 80 --- [account-service] [           main] rificationStateChangeExtension$Companion : Invoking state change method 'account exists, account exists with sufficient balance':SETUP
+2026-12-01T22:10:28.667+04:00  WARN 7705 --- [account-service] [           main] a.c.d.p.p.DefaultTestResultAccumulator   : Not all of the 2 were verified. The following were missing:
+2026-12-01T22:10:28.667+04:00  WARN 7705 --- [account-service] [           main] a.c.d.p.p.DefaultTestResultAccumulator   :     a request to get an existing account
+2026-12-01T22:10:28.678+04:00  INFO 7705 --- [account-service] [           main] rificationStateChangeExtension$Companion : Invoking state change method 'account exists, account exists with sufficient balance':SETUP
 
 Verifying a pact between order-service and account-service
   [Using File ../../pacts/order-service-account-service.json]
@@ -125,8 +126,8 @@ Verifying a pact between order-service and account-service
     returns a response which
       has status code 200 (OK)
       has a matching body (OK)
-2026-11-30T15:29:24.933Z  WARN 80 --- [account-service] [           main] a.c.d.p.p.DefaultTestResultAccumulator   : Skipping publishing of verification results as it has been disabled (pact.verifier.publishResults is not 'true')
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.354 s -- in com.tradingcore.account.AccountServicePactProviderTest
+2026-12-01T22:10:28.689+04:00  WARN 7705 --- [account-service] [           main] a.c.d.p.p.DefaultTestResultAccumulator   : Skipping publishing of verification results as it has been disabled (pact.verifier.publishResults is not 'true')
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.676 s -- in com.tradingcore.account.AccountServicePactProviderTest
 [INFO]
 [INFO] Results:
 [INFO]
@@ -135,6 +136,6 @@ Verifying a pact between order-service and account-service
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  11.388 s
-[INFO] Finished at: 2026-11-30T15:29:25Z
+[INFO] Total time:  5.960 s
+[INFO] Finished at: 2026-12-01T22:10:28+04:00
 [INFO] ------------------------------------------------------------------------

@@ -20,7 +20,7 @@ test-api:
 	bash scripts/test-api.sh
 
 test-rate-limit:
-	bash scripts/test-rate-limit.sh
+	COMPOSE="$(COMPOSE)" bash scripts/test-rate-limit.sh
 
 test-pact-consumer:
 	$(PACT_RUN) -w /workspace/src/order-service $(MAVEN_IMAGE) mvn -B -ntp clean test -Dtest=AccountServicePactConsumerTest
