@@ -4,12 +4,19 @@
 
 **Вариант 2** — финансовая биржа / криптоплатформа TradingCore
 
-В работе реализованы два сервиса из C4-модели ЛР1. **Accounts & Billing
-Service** (Provider) создаёт счета, возвращает их состояние и резервирует
-средства. **Order Management Service** (Consumer) читает счёт и синхронно
-вызывает резервирование по REST перед приёмом заявки.
+ЛР2 продолжает ЛР1 в этом репозитории. **Order Management Service** принимает
+заявки и вызывает **Accounts & Billing Service**, чтобы проверить счёт и
+зарезервировать средства. Оба сервиса реализованы на Java 21 и Spring Boot.
 
-![C4 Container для развёртывания ЛР2](evidence/c4-lr2.png)
+## Проверка по методичке
+
+| Критерий | Что проверить |
+|---|---|
+| Связь с ЛР1 | Ветка `lr2` продолжает `main`. Названия и назначение сервисов сохранены. [Исходная схема ЛР1](https://github.com/spacoistvie/LR1/blob/561d3942bbf2cf1957123be1c24d51074d254102/docs/architecture/c4-container.puml), [изменения архитектуры](#связь-с-лр1) |
+| Запуск одной командой | `make up` собирает стенд и дожидается готовности четырёх контейнеров. [Лог запуска](evidence/compose-up.txt) |
+| Маршруты, OpenAPI и ошибки | `make test-api` проверяет оба маршрута, Swagger UI, ошибки 400/404 в формате ProblemDetails и изменение резервов. **31 проверка прошла.** [Лог API](evidence/api-test-results.txt), [OpenAPI 3.1](docs/api/openapi.yaml) |
+| Контрактные тесты | `make test-pact` сначала генерирует Pact JSON через два Consumer-теста, затем проверяет оба взаимодействия на Provider. **4 теста прошли.** [Лог Pact](evidence/pact-test-results.txt), [Pact JSON](pacts/order-service-account-service.json) |
+| Ограничение запросов | `make test-rate-limit` отправляет 20 параллельных запросов на оба маршрута. В сохранённом прогоне шлюз вернул **5 ответов 200 и 15 ответов 429**, после пополнения корзины снова вернул 200. [Лог](evidence/rate-limit-test-results.txt), [анимация](evidence/rate-limit.gif) |
 
 ## Запуск и проверка
 
@@ -28,21 +35,18 @@ make test-pact
 Compose проверяет готовность Redis, обоих сервисов и шлюза. Снаружи
 доступен только API Gateway.
 
-- Swagger UI открывается сразу после запуска по адресу
-  [localhost:8080/docs](http://localhost:8080/docs). Он загружает
-  канонический [OpenAPI 3.1](docs/api/openapi.yaml) из репозитория.
-- Ручные запросы для IntelliJ IDEA и VS Code REST Client собраны в
-  [tests/tradingcore-api.http](tests/tradingcore-api.http).
-- `make test-api` проверяет маршруты, валидацию, доступность документации
-  и изменение резервов после размещения заявок.
-- `make test-rate-limit` отправляет 20 запросов параллельно на два маршрута.
-  Сценарий проверяет `200`, `429` с ProblemDetails и `Retry-After: 1`,
-  затем подтверждает успешный запрос после пополнения корзины.
-- `make test-pact` запускает тесты реального HTTP-клиента потребителя против
-  Pact Mock Server. После чистой генерации JSON запускается реальный сервис
-  поставщика на случайном порту, и Pact проверяет оба взаимодействия.
+Swagger UI доступен по адресу [localhost:8080/docs](http://localhost:8080/docs).
+Для ручной проверки подойдёт [коллекция HTTP-запросов](tests/tradingcore-api.http).
+Чтобы увидеть ошибку валидации, отправьте пустой JSON-объект.
+Сервис вернёт `400 Bad Request` и `Content-Type: application/problem+json`,
+поскольку поле `userId` обязательно.
 
-Остановка стенда выполняется командой `make down`.
+```bash
+curl -i http://localhost:8080/api/accounts \
+  -H 'Content-Type: application/json' --data '{}'
+```
+
+Команда `make down` останавливает стенд.
 
 ## API и бизнес-сценарий
 
@@ -71,18 +75,20 @@ Token Bucket хранит в Redis общую корзину для обоих A
 по IP клиента, пополнением 5 токенов в секунду и ёмкостью 5. На запрос
 расходуется один токен. При пустой корзине шлюз возвращает `429`.
 
-## Архитектура и результаты проверки
+## Связь с ЛР1
 
-| Артефакт | Где посмотреть |
-|---|---|
-| C4 и карта контекстов | [C4 Container](docs/architecture/c4-container.puml), [компоненты Order Management](evidence/c4-order-components.svg), [Context Map](docs/architecture/context-map.cml) |
-| Решение по синхронному REST, шлюзу и Redis | [ADR-003](docs/adr/ADR-003-lr2-rest-and-gateway.md) |
-| Запуск контейнеров | [Лог Compose](evidence/compose-up.txt) |
-| Маршрутизация, валидация и резервы | [Вывод проверки API](evidence/api-test-results.txt) |
-| Ограничение частоты | [Вывод проверки 429](evidence/rate-limit-test-results.txt), [анимация вывода](evidence/rate-limit.gif) |
-| Генерация контракта и верификация | [Лог Pact](evidence/pact-test-results.txt), [изображение вывода](evidence/pact.png), [Pact JSON](pacts/order-service-account-service.json) |
+В исходной модели **Order Management Service** отвечает за приём и валидацию
+заявок, **Accounts & Billing Service** — за счета и балансы. В ЛР2 между ними
+добавлен синхронный REST-вызов для проверки счёта и резервирования средств до
+приёма заявки. Сервис заявок выступает потребителем (Consumer), сервис счетов
+предоставляет API (Provider). Причина добавления связи и выбор Spring Cloud
+Gateway с Redis для учебного стенда описаны в [ADR-003](docs/adr/ADR-003-lr2-rest-and-gateway.md).
 
-ЛР2 продолжает историю ЛР1 в одном репозитории. Чтобы посмотреть исходный
-отчёт ЛР1, выполните `git show 561d394:README.md`.
-Изображение Pact и анимация ограничения запросов собраны из вывода
-фактических прогонов. Полные текстовые логи приведены в таблице.
+- [Отчёт ЛР1](https://github.com/spacoistvie/LR1/blob/561d3942bbf2cf1957123be1c24d51074d254102/README.md)
+- [Общая диаграмма с изменениями ЛР2](docs/architecture/c4-container.puml)
+- [Компоненты сервиса заявок](evidence/c4-order-components.svg) и [карта контекстов](docs/architecture/context-map.cml)
+
+![C4 Container для развёртывания ЛР2](evidence/c4-lr2.png)
+
+В папке [evidence](evidence) также есть [изображение вывода Pact](evidence/pact.png).
+Оно и анимация ограничения запросов сделаны по фактическим прогонам.
