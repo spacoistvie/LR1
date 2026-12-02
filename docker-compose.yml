@@ -10,20 +10,27 @@ services:
       retries: 15
 
   account-service:
-    build: ./src/account-service
-    volumes:
-      - ./docs/api/openapi.yaml:/app/contracts/openapi.yaml:ro
+    build:
+      context: .
+      dockerfile: src/account-service/Dockerfile
+    environment:
+      SERVER_PORT: 8080
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/accounts/550e8400-e29b-41d4-a716-446655440000"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
       interval: 2s
       timeout: 2s
       retries: 20
       start_period: 10s
 
   order-service:
-    build: ./src/order-service
+    build:
+      context: .
+      dockerfile: src/order-service/Dockerfile
+    environment:
+      SERVER_PORT: 8080
+      ACCOUNT_SERVICE_URL: http://account-service:8080
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/orders?accountId=550e8400-e29b-41d4-a716-446655440000"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
       interval: 2s
       timeout: 2s
       retries: 20
@@ -33,7 +40,13 @@ services:
         condition: service_healthy
 
   api-gateway:
-    build: ./src/api-gateway
+    build:
+      context: .
+      dockerfile: src/api-gateway/Dockerfile
+    environment:
+      ACCOUNT_SERVICE_URL: http://account-service:8080
+      ORDER_SERVICE_URL: http://order-service:8080
+      SPRING_DATA_REDIS_HOST: redis
     ports:
       - "127.0.0.1:8080:8080"
     healthcheck:

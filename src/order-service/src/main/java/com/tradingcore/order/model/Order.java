@@ -11,7 +11,7 @@ public class Order {
     private OrderType type;
     private BigDecimal quantity;
     private BigDecimal price;
-    private OrderStatus status;
+    private volatile OrderStatus status;
     private String createdAt;
 
     public Order() {}

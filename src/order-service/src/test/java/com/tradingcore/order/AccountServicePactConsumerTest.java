@@ -9,6 +9,7 @@ import au.com.dius.pact.core.model.RequestResponsePact;
 import au.com.dius.pact.core.model.annotations.Pact;
 import au.com.dius.pact.core.model.PactSpecVersion;
 import com.tradingcore.order.client.AccountServiceClient;
+import com.tradingcore.order.client.AccountFailure;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -69,6 +70,64 @@ public class AccountServicePactConsumerTest {
                         .stringValue("currency", "USD")
                         .numberType("remainingBalance", 9500))
                 .toPact();
+    }
+
+    @Pact(provider = "account-service", consumer = "order-service")
+    public RequestResponsePact holdFundsRejected(PactDslWithProvider builder) {
+        String path = "/api/accounts/" + ACCOUNT_ID + "/hold";
+        return builder
+                .given("account exists with insufficient balance", Map.of("accountId", ACCOUNT_ID.toString()))
+                .uponReceiving("a request to hold more than the available balance")
+                .path(path)
+                .method("POST")
+                .headers(Map.of("Content-Type", "application/json"))
+                .body(new PactDslJsonBody().uuid("orderId", ORDER_ID)
+                        .numberValue("amount", 500).stringValue("currency", "USD"))
+                .willRespondWith()
+                .status(400)
+                .headers(Map.of("Content-Type", "application/problem+json"))
+                .body(new PactDslJsonBody()
+                        .stringValue("type", "https://tradingcore.io/errors/insufficient-funds")
+                        .stringValue("title", "Insufficient Funds")
+                        .numberValue("status", 400)
+                        .stringMatcher("detail", "Insufficient USD balance.*", "Insufficient USD balance")
+                        .stringValue("instance", path))
+                .toPact();
+    }
+
+    @Pact(provider = "account-service", consumer = "order-service")
+    public RequestResponsePact accountNotFound(PactDslWithProvider builder) {
+        String path = "/api/accounts/" + new UUID(0, 0);
+        return builder.uponReceiving("a request for a missing account")
+                .path(path).method("GET").willRespondWith().status(404)
+                .headers(Map.of("Content-Type", "application/problem+json"))
+                .body(new PactDslJsonBody()
+                        .stringValue("type", "https://tradingcore.io/errors/not-found")
+                        .stringValue("title", "Not Found")
+                        .numberValue("status", 404)
+                        .stringMatcher("detail", "Account not found:.*", "Account not found: missing")
+                        .stringValue("instance", path))
+                .toPact();
+    }
+
+    @Test
+    @PactTestFor(pactMethod = "accountNotFound")
+    void testAccountNotFound(MockServer mockServer) {
+        var client = new AccountServiceClient(mockServer.getUrl());
+        var failure = assertThrows(AccountFailure.class, () -> client.getAccount(new UUID(0, 0)));
+        assertEquals(404, failure.problem().getStatus());
+        assertTrue(failure.problem().getDetail().startsWith("Account not found:"));
+    }
+
+    @Test
+    @PactTestFor(pactMethod = "holdFundsRejected")
+    void testHoldFundsRejected(MockServer mockServer) {
+        var client = new AccountServiceClient(mockServer.getUrl());
+        var failure = assertThrows(AccountFailure.class,
+                () -> client.holdFunds(ACCOUNT_ID, ORDER_ID, new BigDecimal("500"), "USD"));
+
+        assertEquals(400, failure.problem().getStatus());
+        assertEquals("https://tradingcore.io/errors/insufficient-funds", failure.problem().getType().toString());
     }
 
     @Test

@@ -6,9 +6,12 @@ spring:
     name: api-gateway
   cloud:
     gateway:
+      httpclient:
+        connect-timeout: 1000
+        response-timeout: 3s
       routes:
         - id: account-api
-          uri: http://account-service:8080
+          uri: ${ACCOUNT_SERVICE_URL:http://localhost:8081}
           predicates:
             - Path=/api/accounts,/api/accounts/**
           filters: &rateLimiter
@@ -18,16 +21,16 @@ spring:
                 redis-rate-limiter.burstCapacity: 5
                 key-resolver: "#{@ipKeyResolver}"
         - id: order-api
-          uri: http://order-service:8080
+          uri: ${ORDER_SERVICE_URL:http://localhost:8082}
           predicates:
             - Path=/api/orders,/api/orders/**
           filters: *rateLimiter
         - id: account-docs
-          uri: http://account-service:8080
+          uri: ${ACCOUNT_SERVICE_URL:http://localhost:8081}
           predicates:
-            - Path=/docs,/swagger-ui/**,/v3/api-docs/swagger-config,/openapi.yaml
+            - Path=/docs,/swagger-ui/**,/v3/api-docs/swagger-config
 
   data:
     redis:
-      host: redis
+      host: localhost
       port: 6379

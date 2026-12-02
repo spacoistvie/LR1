@@ -11,7 +11,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.client.HttpClientErrorException;
+import com.tradingcore.order.client.AccountFailure;
 
 import java.net.URI;
 
@@ -30,16 +30,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).contentType(MediaType.APPLICATION_PROBLEM_JSON).body(pd);
     }
 
-    @ExceptionHandler(HttpClientErrorException.class)
-    public ResponseEntity<ProblemDetail> handleUpstreamError(HttpClientErrorException ex, HttpServletRequest request) {
-        ProblemDetail pd = new ProblemDetail(
-                URI.create("https://tradingcore.io/errors/upstream-error"),
-                "Upstream Service Error",
-                ex.getStatusCode().value(),
-                "Account service returned: " + ex.getResponseBodyAsString(),
-                URI.create(request.getRequestURI())
-        );
-        return ResponseEntity.status(ex.getStatusCode()).contentType(MediaType.APPLICATION_PROBLEM_JSON).body(pd);
+    @ExceptionHandler(AccountFailure.class)
+    public ResponseEntity<org.springframework.http.ProblemDetail> handleUpstreamError(
+            AccountFailure failure, HttpServletRequest request) {
+        var original = failure.problem();
+        var problem = org.springframework.http.ProblemDetail.forStatusAndDetail(
+                org.springframework.http.HttpStatusCode.valueOf(original.getStatus()), original.getDetail());
+        problem.setTitle(original.getTitle());
+        problem.setType(original.getType());
+        problem.setInstance(URI.create(request.getRequestURI()));
+        return ResponseEntity.status(problem.getStatus()).contentType(MediaType.APPLICATION_PROBLEM_JSON).body(problem);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

@@ -1,13 +1,11 @@
 openapi: 3.1.0
 info:
-  title: Accounts & Billing Service API
-  version: 1.0.0
+  title: TradingCore API
+  version: 1.1.0
   description: >
-    REST API для сервиса управления счетами и балансами (Accounts & Billing Service)
-    криптотрейдинговой платформы TradingCore. Предоставляет операции проверки
-    состояния счёта и холдирования средств под открытые заявки.
-    Для известного пути с неподдерживаемым HTTP-методом возвращается
-    405 с заголовком Allow и телом application/problem+json.
+    Внешний REST-интерфейс счетов и заявок через API Gateway.
+    Неизвестный маршрут возвращает 404 с application/problem+json.
+    Неподдерживаемый метод для известного маршрута возвращает 405 с Allow и ProblemDetails.
 
 servers:
   - url: /
@@ -16,6 +14,8 @@ servers:
 tags:
   - name: accounts
     description: Операции над счетами
+  - name: orders
+    description: Операции над заявками
 
 paths:
   /api/accounts/{accountId}:
@@ -63,6 +63,9 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+        '502': {$ref: '#/components/responses/BadGateway'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+        '504': {$ref: '#/components/responses/Timeout'}
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -126,6 +129,9 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+        '502': {$ref: '#/components/responses/BadGateway'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+        '504': {$ref: '#/components/responses/Timeout'}
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -173,6 +179,9 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+        '502': {$ref: '#/components/responses/BadGateway'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+        '504': {$ref: '#/components/responses/Timeout'}
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -180,8 +189,108 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
 
+  /api/orders:
+    get:
+      operationId: listOrders
+      summary: Получить заявки по счёту
+      tags: [orders]
+      parameters:
+        - name: accountId
+          in: query
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Список заявок
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderResponse'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '502': {$ref: '#/components/responses/BadGateway'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+        '504': {$ref: '#/components/responses/Timeout'}
+    post:
+      operationId: createOrder
+      summary: Создать заявку и зарезервировать средства
+      tags: [orders]
+      description: >
+        При временном сбое повторите запрос с тем же Idempotency-Key и тем же
+        телом. Повтор возвращает ту же заявку. Без ключа каждый POST считается
+        новой операцией. Область действия ключа ограничена счётом.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9._-]{1,128}$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '201':
+          description: Заявка принята
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '415': {$ref: '#/components/responses/UnsupportedMediaType'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '502': {$ref: '#/components/responses/BadGateway'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+        '504': {$ref: '#/components/responses/Timeout'}
+
+  /api/orders/{orderId}:
+    get:
+      operationId: getOrder
+      summary: Получить заявку по ID
+      tags: [orders]
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Заявка найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '502': {$ref: '#/components/responses/BadGateway'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+        '504': {$ref: '#/components/responses/Timeout'}
+
 components:
   responses:
+    BadRequest: {description: Некорректный запрос или отказ по бизнес-правилу, content: &problemContent {application/problem+json: {schema: {$ref: '#/components/schemas/ProblemDetails'}}}}
+    NotFound: {description: Счёт или заявка отсутствуют, content: *problemContent}
+    Conflict: {description: Ключ занят или использован с другим телом, content: *problemContent}
+    InternalError: {description: Внутренняя ошибка сервера, content: *problemContent}
+    BadGateway: {description: Некорректный ответ зависимого сервиса, content: *problemContent}
+    Unavailable: {description: Зависимый сервис недоступен, content: *problemContent}
+    Timeout: {description: Зависимый сервис не ответил вовремя, content: *problemContent}
+    RateLimited:
+      description: Исчерпан лимит запросов
+      headers:
+        Retry-After:
+          schema: {type: integer, minimum: 1}
+      content: *problemContent
     UnsupportedMediaType:
       description: Неподдерживаемый Content-Type запроса
       content:
@@ -231,6 +340,7 @@ components:
 
     CreateAccountRequest:
       type: object
+      additionalProperties: false
       required:
         - userId
       properties:
@@ -251,6 +361,7 @@ components:
 
     HoldRequest:
       type: object
+      additionalProperties: false
       required:
         - orderId
         - amount
@@ -293,6 +404,36 @@ components:
         remainingBalance:
           type: number
           description: Оставшийся доступный баланс после холдирования
+
+    CreateOrderRequest:
+      type: object
+      additionalProperties: false
+      required: [accountId, symbol, side, type, quantity]
+      properties:
+        accountId: {type: string, format: uuid}
+        symbol: {type: string, example: BTC/USD, description: Пара, настроенная на сервере}
+        side: {type: string, enum: [BUY, SELL]}
+        type: {type: string, enum: [LIMIT, MARKET]}
+        quantity: {type: number, exclusiveMinimum: 0}
+        price: {type: number, exclusiveMinimum: 0}
+      oneOf:
+        - properties: {type: {const: LIMIT}}
+          required: [price]
+        - properties: {type: {const: MARKET}}
+          not: {required: [price]}
+    OrderResponse:
+      type: object
+      required: [id, accountId, symbol, side, type, quantity, status, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        accountId: {type: string, format: uuid}
+        symbol: {type: string}
+        side: {type: string, enum: [BUY, SELL]}
+        type: {type: string, enum: [LIMIT, MARKET]}
+        quantity: {type: number}
+        price: {type: [number, 'null']}
+        status: {type: string, enum: [PENDING, ACCEPTED, REJECTED, CANCELLED]}
+        createdAt: {type: string, format: date-time}
 
     ProblemDetails:
       type: object

@@ -1,8 +1,9 @@
 package com.tradingcore.order.model;
 
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -11,7 +12,6 @@ public class CreateOrderRequest {
     private UUID accountId;
 
     @NotNull(message = "symbol is required")
-    @Pattern(regexp = "BTC/USD", message = "only BTC/USD is supported")
     private String symbol;
 
     @NotNull(message = "side is required")
@@ -37,5 +37,6 @@ public class CreateOrderRequest {
     public BigDecimal getQuantity() { return quantity; }
     public void setQuantity(BigDecimal quantity) { this.quantity = quantity; }
     public BigDecimal getPrice() { return price; }
+    @JsonSetter(nulls = Nulls.FAIL)
     public void setPrice(BigDecimal price) { this.price = price; }
 }

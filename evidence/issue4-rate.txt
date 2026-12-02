@@ -1,0 +1,27 @@
+02.12.2026. Снимок исходников и настроек SHA-256: 5d95a688abbbc7e18d6c1f7a8f46800fc4fbce1e1fafde73708bf3fdca95036a
+Локальный прогон. Java 21, Maven 3.9.11, Redis 7.4.2, три JAR.
+
+$ make test-rate-limit
+COMPOSE="docker compose" bash scripts/test-rate-limit.sh
+TradingCore | Общая корзина Token Bucket для одного IP
+Замеры Redis TIME: 1796195601.030615 — 1796195601.072742.
+Запрос 01 /api/accounts  HTTP 200
+Запрос 02 /api/accounts  HTTP 200
+Запрос 03 /api/accounts  HTTP 200
+Запрос 04 /api/accounts  HTTP 200
+Запрос 05 /api/accounts  HTTP 200
+Запрос 06 /api/accounts  HTTP 429
+Запрос 07 /api/orders    HTTP 429
+Итог в пределах одной секунды Redis: 5 HTTP 200 и 2 HTTP 429.
+Оба ответа 429 содержат ProblemDetails, application/problem+json и Retry-After: 1.
+После пополнения /api/orders: HTTP 200, осталось 4 токена.
+
+
+Повторный прогон на домашнем ПК (Windows 11, WSL2 Ubuntu 24.04, Docker Compose 5.3.1), 02.12.2026
+$ bash scripts/test-rate-limit.sh
+Замеры Redis TIME: 1796203588.012898 — 1796203588.569274.
+Запросы 01–05 к /api/accounts: HTTP 200.
+Запрос 06 к /api/accounts и запрос 07 к /api/orders: HTTP 429.
+Оба ответа 429 содержали ProblemDetails, application/problem+json и Retry-After: 1.
+После пополнения /api/orders ответил HTTP 200, остаток — 4 токена.
+Итог: общая корзина для одного IP подтверждена, доступ восстановился.

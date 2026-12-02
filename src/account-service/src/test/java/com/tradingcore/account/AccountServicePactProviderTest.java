@@ -49,4 +49,9 @@ public class AccountServicePactProviderTest {
         Account account = new Account(accountId, userId, new BigDecimal("10000.00"), new BigDecimal("1.5"));
         accountService.putAccount(account);
     }
+    @State("account exists with insufficient balance")
+    public void accountHasInsufficientBalance(Map<String, Object> params) {
+        UUID accountId = UUID.fromString((String) params.get("accountId"));
+        accountService.putAccount(new Account(accountId, UUID.randomUUID(), BigDecimal.ZERO, BigDecimal.ZERO));
+    }
 }

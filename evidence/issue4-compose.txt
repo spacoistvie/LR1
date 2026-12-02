@@ -1,0 +1,23 @@
+02.12.2026. Снимок исходников и настроек SHA-256: 5d95a688abbbc7e18d6c1f7a8f46800fc4fbce1e1fafde73708bf3fdca95036a
+
+$ docker compose -p tradingcore-issue4 config --quiet
+$ curl -fsS --max-time 20 --unix-socket <локальный сокет Docker Engine> -X POST http://localhost/v1.56/images/create?fromImage=redis%3A7.4-alpine
+curl: (28) Operation timed out after 20006 milliseconds with 0 bytes received
+$ docker compose up --build --wait --wait-timeout 90
+ Image redis:7.4-alpine Pulling
+time="2026-12-02T11:14:50+04:00" level=warning msg="could not use the Docker Hub session from Docker Desktop, using Docker CLI credentials instead: retrieve default account metadata: deadline_exceeded: context deadline exceeded"
+ Image redis:7.4-alpine Error failed to resolve reference "docker.io/library/redis:7.4-alpine": failed to do request: Head "https://registry-1.docker.io/v2/library/redis/manifests/7.4-alpine": proxyconnect tcp: dial tcp 10.254.254.1:3128: connect: no route to host
+Error response from daemon: failed to resolve reference "docker.io/library/redis:7.4-alpine": failed to do request: Head "https://registry-1.docker.io/v2/library/redis/manifests/7.4-alpine": proxyconnect tcp: dial tcp 10.254.254.1:3128: connect: no route to host
+Compose exit status: 1
+
+Контейнерная сборка и запуск актуальной версии не подтверждены. Docker Engine не получил образ Redis через настроенный прокси. Локальные проверки записаны в отдельных файлах issue4-*.txt.
+
+
+Повторная проверка на домашнем ПК, 02.12.2026
+Среда: Windows 11, WSL2 Ubuntu 24.04, Docker CE 29.6.1, Docker Compose 5.3.1.
+$ docker compose config -q
+Успешно.
+$ docker compose up --detach --wait
+Успешно: account-service, order-service, api-gateway и Redis получили статус Healthy.
+После запуска успешно выполнены scripts/test-api.sh (65 запросов, 0 ошибок) и scripts/test-rate-limit.sh (5 HTTP 200, 2 HTTP 429, восстановление после пополнения).
+Примечание: отдельная пересборка всех образов на этом ПК не была подтверждена: загрузка Maven-зависимостей в BuildKit шла с длительными паузами. Проверка Compose и API выполнена на уже собранных образах с актуальным исходным кодом.

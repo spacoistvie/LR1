@@ -1,0 +1,82 @@
+02.12.2026. Снимок исходников и настроек SHA-256: 5d95a688abbbc7e18d6c1f7a8f46800fc4fbce1e1fafde73708bf3fdca95036a
+Локальный прогон. Java 21, Maven 3.9.11, Redis 7.4.2, три JAR.
+
+$ make test-api
+bash scripts/test-api.sh
+TradingCore | API и валидация через Gateway
+
+[PASS] Swagger UI /docs — HTTP 200
+[PASS] Каноническая спецификация OpenAPI — HTTP 200
+[PASS] Swagger UI загружает /openapi.yaml — HTTP 200
+[PASS] Создание отдельного счёта для прогона — HTTP 201
+[PASS] Получение счёта — HTTP 200
+[PASS] UUID неверного формата — HTTP 400
+[PASS] Сокращённый UUID не соответствует OpenAPI — HTTP 400
+[PASS] Счёт отсутствует — HTTP 404
+[PASS] Повреждённый JSON — HTTP 400
+[PASS] Пропущено обязательное поле — HTTP 400
+[PASS] Строка вместо числа — HTTP 400
+[PASS] Явный null в начальном балансе — HTTP 400
+[PASS] Отрицательный начальный баланс — HTTP 400
+[PASS] Неканонический UUID в теле запроса — HTTP 400
+[PASS] Валюта с пробелами вне перечисления — HTTP 400
+[PASS] Пустой список заявок нового счёта — HTTP 200
+[PASS] Валюта вне перечисления — HTTP 400
+[PASS] Число вместо валюты — HTTP 400
+[PASS] Нулевая сумма холда — HTTP 400
+[PASS] Недостаточно средств — HTTP 400
+[PASS] Холд суммы 0.001, разрешённой OpenAPI — HTTP 200
+[PASS] Создание BUY с холдом USD через внутренний REST — HTTP 201
+[PASS] Получение созданной заявки — HTTP 200
+[PASS] Тот же orderId возвращает исходный холд — HTTP 200
+[PASS] Проверка баланса после повторного запроса — HTTP 200
+[PASS] Список заявок по счёту — HTTP 200
+[PASS] Создание SELL с холдом BTC — HTTP 201
+[PASS] Холд 0.001 BTC плюс 0.01 BTC за SELL — HTTP 200
+[PASS] Заявка без accountId — HTTP 400
+[PASS] SELL LIMIT без price — HTTP 400
+[PASS] Заявка отсутствует — HTTP 404
+[PASS] Accounts: неподдерживаемый метод PATCH — HTTP 405
+[PASS] Orders: неподдерживаемый метод PATCH — HTTP 405
+[PASS] Accounts: неподдерживаемый Content-Type — HTTP 415
+[PASS] Orders: неподдерживаемый Content-Type — HTTP 415
+[PASS] Числовой side — HTTP 400
+[PASS] Числовой type — HTTP 400
+[PASS] Строковый порядковый номер вместо side — HTTP 400
+[PASS] Строковый порядковый номер вместо type — HTTP 400
+[PASS] Неизвестный side — HTTP 400
+[PASS] Число вместо symbol — HTTP 400
+[PASS] Строка вместо quantity — HTTP 400
+[PASS] Логическое значение вместо price — HTTP 400
+[PASS] Массив вместо type — HTTP 400
+[PASS] Объект вместо accountId — HTTP 400
+[PASS] Некорректный UUID в теле заявки — HTTP 400
+[PASS] Сокращённый UUID в теле заявки — HTTP 400
+[PASS] Base64 вместо UUID в теле заявки — HTTP 400
+[PASS] Сокращённый UUID в пути заявки — HTTP 400
+[PASS] Некорректный UUID в query-параметре — HTTP 400
+[PASS] Сокращённый UUID в query-параметре — HTTP 400
+[PASS] Некорректный UUID в пути заявки — HTTP 400
+[PASS] Число вместо UUID в теле заявки — HTTP 400
+[PASS] Повреждённый JSON заявки — HTTP 400
+[PASS] Лишний JSON после тела заявки — HTTP 400
+[PASS] Неизвестный маршрут шлюза — HTTP 404
+[PASS] Лишнее поле в счёте — HTTP 400
+[PASS] Лишнее поле в резерве — HTTP 400
+[PASS] Лишнее поле в заявке — HTTP 400
+[PASS] Для MARKET нельзя передавать цену — HTTP 400
+[PASS] Создание заявки с ключом повтора — HTTP 201
+[PASS] Повтор с тем же ключом и телом — HTTP 201
+[PASS] Повтор ключа с другим телом — HTTP 409
+[PASS] Отказ Accounts сохраняет смысл ошибки — HTTP 400
+[PASS] Резерв по повторённой заявке списан один раз — HTTP 200
+
+Итог: 65 запросов прошли, 0 ошибок.
+
+
+Повторный прогон на домашнем ПК (Windows 11, WSL2 Ubuntu 24.04, Docker Compose 5.3.1), 02.12.2026
+$ docker compose up --detach --wait
+Все сервисы и Redis получили статус Healthy.
+$ bash scripts/test-api.sh
+Итог: 65 запросов прошли, 0 ошибок. Проверены HTTP 400 для неверных типов/UUID и числовых side/type, ProblemDetails, а также ответы 405 и 415 для обоих маршрутов.
+Для надёжного прохождения лимитера паузы между группами запросов в scripts/test-api.sh увеличены до 1,1 секунды.

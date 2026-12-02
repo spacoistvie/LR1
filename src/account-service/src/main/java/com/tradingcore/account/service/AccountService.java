@@ -1,41 +1,39 @@
 package com.tradingcore.account.service;
 
-import com.tradingcore.account.exception.AccountNotFoundException;
 import com.tradingcore.account.exception.InsufficientFundsException;
 import com.tradingcore.account.model.*;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+import com.tradingcore.account.store.AccountStore;
+import org.springframework.beans.factory.annotation.Value;
 
 @Service
 public class AccountService {
 
-    private final Map<UUID, Account> accounts = new ConcurrentHashMap<>();
-    private final Map<HoldKey, HoldResponse> holds = new ConcurrentHashMap<>();
+    private final AccountStore store;
 
-    private record HoldKey(UUID accountId, UUID orderId) {}
-
-    public AccountService() {
-        UUID defaultId = UUID.fromString("550e8400-e29b-41d4-a716-446655440000");
-        UUID userId = UUID.fromString("660e8400-e29b-41d4-a716-446655440001");
-        Account defaultAccount = new Account(defaultId, userId, new BigDecimal("10000.00"), new BigDecimal("1.5"));
-        accounts.put(defaultId, defaultAccount);
+    public AccountService(AccountStore store) {
+        this.store = store;
     }
 
-    public synchronized void putAccount(Account account) {
-        accounts.put(account.getId(), account);
-        holds.keySet().removeIf(key -> key.accountId().equals(account.getId()));
-    }
-
-    public synchronized AccountResponse getAccount(UUID accountId) {
-        Account account = accounts.get(accountId);
-        if (account == null) {
-            throw new AccountNotFoundException("Account not found: " + accountId);
+    @org.springframework.beans.factory.annotation.Autowired
+    void seed(@Value("${trading.demo-account.enabled:true}") boolean enabled,
+              @Value("${trading.demo-account.usd:10000}") BigDecimal usd,
+              @Value("${trading.demo-account.btc:1.5}") BigDecimal btc) {
+        if (enabled) {
+            store.create(new Account(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"),
+                    UUID.fromString("660e8400-e29b-41d4-a716-446655440001"), usd, btc));
         }
-        return new AccountResponse(account);
+    }
+
+    public void putAccount(Account account) {
+        store.put(account);
+    }
+
+    public AccountResponse getAccount(UUID accountId) {
+        return store.withAccount(accountId, entry -> new AccountResponse(entry.account()));
     }
 
     public AccountResponse createAccount(CreateAccountRequest request) {
@@ -45,29 +43,28 @@ public class AccountService {
                 request.getInitialFiat(),
                 request.getInitialCrypto()
         );
-        accounts.put(account.getId(), account);
+        store.create(account);
         return new AccountResponse(account);
     }
 
-    public synchronized HoldResponse holdFunds(UUID accountId, HoldRequest request) {
-        Account account = accounts.get(accountId);
-        if (account == null) {
-            throw new AccountNotFoundException("Account not found: " + accountId);
-        }
+    public HoldResponse holdFunds(UUID accountId, HoldRequest request) {
+        return store.withAccount(accountId, entry -> reserve(entry, request));
+    }
 
-        if (account.getStatus() != AccountStatus.ACTIVE) {
-            throw new IllegalArgumentException("Account is not active: " + account.getStatus());
-        }
-
+    private HoldResponse reserve(AccountStore.Entry entry, HoldRequest request) {
+        Account account = entry.account();
         BigDecimal amount = request.getAmount();
         Currency currency = request.getCurrency();
-        var key = new HoldKey(accountId, request.getOrderId());
-        HoldResponse previous = holds.get(key);
+        HoldResponse previous = entry.holds().get(request.getOrderId());
         if (previous != null) {
             if (previous.getCurrency() != currency || previous.getHeldAmount().compareTo(amount) != 0) {
                 throw new IllegalArgumentException("Order ID is already used for a different hold");
             }
             return previous;
+        }
+
+        if (account.getStatus() != AccountStatus.ACTIVE) {
+            throw new IllegalArgumentException("Account is not active: " + account.getStatus());
         }
 
         boolean fiat = currency == Currency.USD;
@@ -85,8 +82,8 @@ public class AccountService {
             account.setHeldCrypto(held.add(amount));
         }
 
-        var result = new HoldResponse(accountId, request.getOrderId(), amount, currency, available.subtract(amount));
-        holds.put(key, result);
+        var result = new HoldResponse(account.getId(), request.getOrderId(), amount, currency, available.subtract(amount));
+        entry.holds().put(request.getOrderId(), result);
         return result;
     }
 }

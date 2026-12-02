@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8082
 
 spring:
   application:
@@ -8,9 +8,16 @@ spring:
     deserialization:
       fail-on-numbers-for-enums: true
       fail-on-trailing-tokens: true
+      fail-on-unknown-properties: true
 
 account-service:
-  url: http://account-service:8080
+  url: http://localhost:8081
+  connect-timeout: 500ms
+  read-timeout: 1s
+
+trading:
+  symbol: BTC/USD
+  market-price: 50000
 
 springdoc:
   api-docs:
