@@ -1,0 +1,10 @@
+Attaching to schema-init-1
+ Container tradingcore-lr3-schema-init-1 Starting
+ Container tradingcore-lr3-schema-init-1 Started
+schema-init-1  | orders.created-value {'compatibility': 'BACKWARD'} {'id': 1}
+schema-init-1  | reservations.completed-value {'compatibility': 'BACKWARD'} {'id': 2}
+
+schema-init-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container tradingcore-lr3-schema-init-1 Stopping
+ Container tradingcore-lr3-schema-init-1 Stopped

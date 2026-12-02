@@ -1,56 +1,33 @@
-name: tradingcore-lr2
-
+name: tradingcore-lr3
 services:
   redis:
     image: redis:7.4-alpine
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test:
+      - CMD
+      - redis-cli
+      - ping
       interval: 2s
       timeout: 2s
       retries: 15
-
-  account-service:
-    build:
-      context: .
-      dockerfile: src/account-service/Dockerfile
-    environment:
-      SERVER_PORT: 8080
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
-      interval: 2s
-      timeout: 2s
-      retries: 20
-      start_period: 10s
-
-  order-service:
-    build:
-      context: .
-      dockerfile: src/order-service/Dockerfile
-    environment:
-      SERVER_PORT: 8080
-      ACCOUNT_SERVICE_URL: http://account-service:8080
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
-      interval: 2s
-      timeout: 2s
-      retries: 20
-      start_period: 10s
-    depends_on:
-      account-service:
-        condition: service_healthy
-
   api-gateway:
     build:
       context: .
       dockerfile: src/api-gateway/Dockerfile
     environment:
-      ACCOUNT_SERVICE_URL: http://account-service:8080
+      ACCOUNT_SERVICE_URL: http://payment-service:8080
       ORDER_SERVICE_URL: http://order-service:8080
       SPRING_DATA_REDIS_HOST: redis
     ports:
-      - "127.0.0.1:8080:8080"
+    - 127.0.0.1:8080:8080
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/openapi.yaml"]
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/openapi.yaml
       interval: 2s
       timeout: 2s
       retries: 20
@@ -58,7 +35,242 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-      account-service:
-        condition: service_healthy
       order-service:
         condition: service_healthy
+      payment-service:
+        condition: service_healthy
+  kafka-1:
+    image: confluentinc/cp-kafka:7.7.1
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093
+      KAFKA_LISTENERS: BROKER://0.0.0.0:9091,CONTROLLER://0.0.0.0:29093
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka-1:9091
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: BROKER:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: BROKER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_UNCLEAN_LEADER_ELECTION_ENABLE: 'false'
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes:
+    - kafka-1:/var/lib/kafka/data
+    healthcheck:
+      test:
+      - CMD
+      - kafka-broker-api-versions
+      - --bootstrap-server
+      - localhost:9091
+      interval: 5s
+      timeout: 10s
+      retries: 24
+      start_period: 15s
+  kafka-2:
+    image: confluentinc/cp-kafka:7.7.1
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 2
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093
+      KAFKA_LISTENERS: BROKER://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka-2:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: BROKER:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: BROKER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_UNCLEAN_LEADER_ELECTION_ENABLE: 'false'
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes:
+    - kafka-2:/var/lib/kafka/data
+    healthcheck:
+      test:
+      - CMD
+      - kafka-broker-api-versions
+      - --bootstrap-server
+      - localhost:9092
+      interval: 5s
+      timeout: 10s
+      retries: 24
+      start_period: 15s
+  kafka-3:
+    image: confluentinc/cp-kafka:7.7.1
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 3
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093
+      KAFKA_LISTENERS: BROKER://0.0.0.0:9093,CONTROLLER://0.0.0.0:29093
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka-3:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: BROKER:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: BROKER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_UNCLEAN_LEADER_ELECTION_ENABLE: 'false'
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes:
+    - kafka-3:/var/lib/kafka/data
+    healthcheck:
+      test:
+      - CMD
+      - kafka-broker-api-versions
+      - --bootstrap-server
+      - localhost:9093
+      interval: 5s
+      timeout: 10s
+      retries: 24
+      start_period: 15s
+  schema-registry:
+    image: confluentinc/cp-schema-registry:7.7.1
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: kafka-1:9091,kafka-2:9092,kafka-3:9093
+      SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR: 3
+    ports:
+    - 127.0.0.1:8081:8081
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://localhost:8081/subjects
+      interval: 5s
+      timeout: 4s
+      retries: 24
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    environment:
+      KAFKA_CLUSTERS_0_NAME: tradingcore
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-1:9091,kafka-2:9092,kafka-3:9093
+      KAFKA_CLUSTERS_0_SCHEMAREGISTRY: http://schema-registry:8081
+    ports:
+    - 127.0.0.1:8090:8080
+    depends_on:
+      schema-registry:
+        condition: service_healthy
+  kafka-init:
+    image: confluentinc/cp-kafka:7.7.1
+    environment:
+      BOOTSTRAP: kafka-1:9091,kafka-2:9092,kafka-3:9093
+    volumes:
+    - ./scripts/init-topics.sh:/init-topics.sh:ro
+    entrypoint:
+    - bash
+    - /init-topics.sh
+    depends_on:
+      schema-registry:
+        condition: service_healthy
+  schema-init:
+    image: python:3.12-slim
+    volumes:
+    - ./scripts/register-schemas.py:/register.py:ro
+    - ./docs/schema:/schema:ro
+    entrypoint:
+    - python
+    - /register.py
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: trading
+      POSTGRES_USER: trading
+      POSTGRES_PASSWORD: trading
+    volumes:
+    - postgres-data:/var/lib/postgresql/data
+    - ./scripts/init-postgres.sql:/docker-entrypoint-initdb.d/10-databases.sql:ro
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - trading
+      - -d
+      - trading
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  order-service:
+    build:
+      context: .
+      dockerfile: src/events/Dockerfile
+    image: tradingcore-lr3-events:local
+    environment:
+      SERVICE_ROLE: orders
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9091,kafka-2:9092,kafka-3:9093
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
+      DATABASE_URL: postgresql://trading:trading@postgres/trading_orders
+    depends_on:
+      postgres:
+        condition: service_healthy
+      schema-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',
+        timeout=2)
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  payment-service:
+    build:
+      context: .
+      dockerfile: src/events/Dockerfile
+    image: tradingcore-lr3-events:local
+    environment:
+      SERVICE_ROLE: payments
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9091,kafka-2:9092,kafka-3:9093
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
+      DATABASE_URL: postgresql://trading:trading@postgres/trading_payments
+    depends_on:
+      postgres:
+        condition: service_healthy
+      schema-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',
+        timeout=2)
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  kafka-1: null
+  kafka-2: null
+  kafka-3: null
+  postgres-data: null
+networks:
+  default:
+    name: tradingcore-lr3

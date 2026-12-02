@@ -1,36 +1,31 @@
-COMPOSE ?= docker compose
-MAVEN_IMAGE ?= maven:3.9.11-eclipse-temurin-21
-PACT_RUN = docker run --rm -e pact_do_not_track=true -v "$(CURDIR):/workspace" -v tradingcore-lr2-maven:/root/.m2
+.PHONY: deploy up down verify logs load chaos replay test-api test-rate-limit build-docs lint
 
-.PHONY: up down build logs test-api test-rate-limit test-pact test-pact-consumer test-pact-provider build-docs lint
-
-up:
-	$(COMPOSE) up --build --detach --wait
+deploy up:
+	docker compose up --build --detach --wait --wait-timeout 240
 
 down:
-	$(COMPOSE) down
+	docker compose down
 
-build:
-	$(COMPOSE) build
+verify:
+	bash scripts/verify-cluster.sh
 
 logs:
-	$(COMPOSE) logs -f
+	docker compose logs --tail=100 order-service payment-service kafka-init schema-init
+
+load:
+	python3 tests/load/load.py
+
+chaos:
+	python3 scripts/scenarios.py chaos
+
+replay:
+	python3 scripts/scenarios.py replay
 
 test-api:
 	bash scripts/test-api.sh
 
 test-rate-limit:
-	COMPOSE="$(COMPOSE)" bash scripts/test-rate-limit.sh
-
-test-pact-consumer:
-	$(PACT_RUN) -w /workspace/src/order-service $(MAVEN_IMAGE) mvn -B -ntp clean test -Dtest=AccountServicePactConsumerTest
-	cp src/order-service/target/pacts/order-service-account-service.json pacts/order-service-account-service.json
-
-test-pact-provider:
-	$(PACT_RUN) -w /workspace/src/account-service $(MAVEN_IMAGE) mvn -B -ntp test -Dtest=AccountServicePactProviderTest
-
-test-pact: test-pact-consumer
-	$(MAKE) test-pact-provider
+	bash scripts/test-rate-limit.sh
 
 build-docs:
 	python3 scripts/build-docs.py

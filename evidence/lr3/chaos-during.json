@@ -1,0 +1,87 @@
+{
+  "name": "orders.created",
+  "internal": false,
+  "partitions": [
+    {
+      "partition": 0,
+      "leader": 3,
+      "replicas": [
+        {
+          "broker": 2,
+          "leader": false,
+          "inSync": false
+        },
+        {
+          "broker": 3,
+          "leader": true,
+          "inSync": true
+        },
+        {
+          "broker": 1,
+          "leader": false,
+          "inSync": true
+        }
+      ],
+      "offsetMax": 8,
+      "offsetMin": 0
+    },
+    {
+      "partition": 1,
+      "leader": 3,
+      "replicas": [
+        {
+          "broker": 3,
+          "leader": true,
+          "inSync": true
+        },
+        {
+          "broker": 1,
+          "leader": false,
+          "inSync": true
+        },
+        {
+          "broker": 2,
+          "leader": false,
+          "inSync": false
+        }
+      ],
+      "offsetMax": 5,
+      "offsetMin": 0
+    },
+    {
+      "partition": 2,
+      "leader": 1,
+      "replicas": [
+        {
+          "broker": 1,
+          "leader": true,
+          "inSync": true
+        },
+        {
+          "broker": 2,
+          "leader": false,
+          "inSync": false
+        },
+        {
+          "broker": 3,
+          "leader": false,
+          "inSync": true
+        }
+      ],
+      "offsetMax": 4,
+      "offsetMin": 0
+    }
+  ],
+  "partitionCount": 3,
+  "replicationFactor": 3,
+  "replicas": 9,
+  "inSyncReplicas": 6,
+  "bytesInPerSec": null,
+  "bytesOutPerSec": null,
+  "segmentSize": 0,
+  "segmentCount": 9,
+  "underReplicatedPartitions": 3,
+  "cleanUpPolicy": "DELETE",
+  "keySerde": null,
+  "valueSerde": null
+}

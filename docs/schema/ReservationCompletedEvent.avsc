@@ -1,0 +1,23 @@
+{
+  "type": "record",
+  "name": "ReservationCompletedEvent",
+  "namespace": "io.tradingcore.events",
+  "fields": [
+    {
+      "name": "orderId",
+      "type": "string"
+    },
+    {
+      "name": "accountId",
+      "type": "string"
+    },
+    {
+      "name": "status",
+      "type": "string"
+    },
+    {
+      "name": "reason",
+      "type": "string"
+    }
+  ]
+}

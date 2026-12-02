@@ -1,0 +1,1 @@
+API: validation, idempotency, accepted/rejected and balance: OK

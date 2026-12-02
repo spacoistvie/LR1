@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: TradingCore API
-  version: 1.1.0
+  version: 1.2.0
   description: >
     Внешний REST-интерфейс счетов и заявок через API Gateway.
     Неизвестный маршрут возвращает 404 с application/problem+json.
@@ -219,7 +219,8 @@ paths:
       summary: Создать заявку и зарезервировать средства
       tags: [orders]
       description: >
-        При временном сбое повторите запрос с тем же Idempotency-Key и тем же
+        Резервирование выполняется асинхронно. Итог доступен через GET по идентификатору.
+        При повторе запроса используйте тот же Idempotency-Key и то же
         телом. Повтор возвращает ту же заявку. Без ключа каждый POST считается
         новой операцией. Область действия ключа ограничена счётом.
       parameters:
@@ -235,8 +236,8 @@ paths:
             schema:
               $ref: '#/components/schemas/CreateOrderRequest'
       responses:
-        '201':
-          description: Заявка принята
+        '202':
+          description: Заявка сохранена и поставлена в очередь обработки
           content:
             application/json:
               schema:
@@ -432,7 +433,8 @@ components:
         type: {type: string, enum: [LIMIT, MARKET]}
         quantity: {type: number}
         price: {type: [number, 'null']}
-        status: {type: string, enum: [PENDING, ACCEPTED, REJECTED, CANCELLED]}
+        status: {type: string, enum: [PENDING, ACCEPTED, REJECTED]
+        reason: {type: [string, 'null']}}
         createdAt: {type: string, format: date-time}
 
     ProblemDetails:

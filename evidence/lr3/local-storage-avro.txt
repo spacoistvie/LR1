@@ -1,0 +1,18 @@
+<venv>/lib/python3.12/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+2026-12-02 22:18:29,174 INFO HTTP Request: POST http://testserver/api/orders "HTTP/1.1 400 Bad Request"
+2026-12-02 22:18:29,178 INFO HTTP Request: POST http://testserver/api/orders "HTTP/1.1 400 Bad Request"
+2026-12-02 22:18:29,180 INFO HTTP Request: POST http://testserver/api/orders "HTTP/1.1 400 Bad Request"
+2026-12-02 22:18:29,182 INFO HTTP Request: POST http://testserver/api/orders "HTTP/1.1 400 Bad Request"
+2026-12-02 22:18:29,184 INFO HTTP Request: POST http://testserver/api/orders "HTTP/1.1 400 Bad Request"
+2026-12-02 22:18:29,196 INFO HTTP Request: POST http://testserver/api/orders "HTTP/1.1 202 Accepted"
+2026-12-02 22:18:29,209 INFO HTTP Request: POST http://testserver/api/orders "HTTP/1.1 202 Accepted"
+2026-12-02 22:18:29,218 INFO HTTP Request: POST http://testserver/api/orders "HTTP/1.1 409 Conflict"
+2026-12-02 22:18:29,249 INFO Avro event processed orderId=72ec9963-bc7b-4ab1-8c2b-e11b7d3bf681 status=ACCEPTED
+2026-12-02 22:18:29,259 INFO Replay skipped duplicate orderId=72ec9963-bc7b-4ab1-8c2b-e11b7d3bf681
+2026-12-02 22:18:29,280 INFO HTTP Request: GET http://testserver/api/accounts/eaa42d8a-2413-4799-ac71-915cd50c7e50 "HTTP/1.1 200 OK"
+2026-12-02 22:18:29,308 INFO HTTP Request: GET http://testserver/api/orders/72ec9963-bc7b-4ab1-8c2b-e11b7d3bf681 "HTTP/1.1 200 OK"
+PASS validation, 202/Location and idempotent POST
+PASS binary Avro roundtrip and schema ID for both events
+PASS PostgreSQL: duplicate delivery held 2.5 USD once and created one response
+PASS order status changed to ACCEPTED; duplicate result did not change it

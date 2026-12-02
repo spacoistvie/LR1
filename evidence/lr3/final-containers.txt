@@ -1,0 +1,13 @@
+NAME                                IMAGE                                   COMMAND                  SERVICE           CREATED         STATUS                      PORTS
+tradingcore-lr3-api-gateway-1       tradingcore-lr3-api-gateway             "java -jar app.jar"      api-gateway       7 minutes ago   Up 6 minutes (healthy)      127.0.0.1:8080->8080/tcp
+tradingcore-lr3-kafka-1-1           confluentinc/cp-kafka:7.7.1             "/etc/confluent/dock…"   kafka-1           8 minutes ago   Up 7 minutes (healthy)      9092/tcp
+tradingcore-lr3-kafka-2-1           confluentinc/cp-kafka:7.7.1             "/etc/confluent/dock…"   kafka-2           8 minutes ago   Up 4 minutes (healthy)      9092/tcp
+tradingcore-lr3-kafka-3-1           confluentinc/cp-kafka:7.7.1             "/etc/confluent/dock…"   kafka-3           8 minutes ago   Up 7 minutes (healthy)      9092/tcp
+tradingcore-lr3-kafka-init-1        confluentinc/cp-kafka:7.7.1             "bash /init-topics.sh"   kafka-init        8 minutes ago   Exited (0) 3 minutes ago
+tradingcore-lr3-kafka-ui-1          provectuslabs/kafka-ui:v0.7.2           "/bin/sh -c 'java --…"   kafka-ui          8 minutes ago   Up 6 minutes                127.0.0.1:8090->8080/tcp
+tradingcore-lr3-order-service-1     tradingcore-lr3-events:local            "python service.py"      order-service     8 minutes ago   Up 6 minutes (healthy)
+tradingcore-lr3-payment-service-1   tradingcore-lr3-events:local            "python service.py"      payment-service   8 minutes ago   Up 19 seconds (healthy)
+tradingcore-lr3-postgres-1          postgres:16-alpine                      "docker-entrypoint.s…"   postgres          8 minutes ago   Up 7 minutes (healthy)      5432/tcp
+tradingcore-lr3-redis-1             redis:7.4-alpine                        "docker-entrypoint.s…"   redis             8 minutes ago   Up 7 minutes (healthy)      6379/tcp
+tradingcore-lr3-schema-init-1       python:3.12-slim                        "python /register.py"    schema-init       8 minutes ago   Exited (0) 56 seconds ago
+tradingcore-lr3-schema-registry-1   confluentinc/cp-schema-registry:7.7.1   "/etc/confluent/dock…"   schema-registry   8 minutes ago   Up 7 minutes (healthy)      127.0.0.1:8081->8081/tcp
