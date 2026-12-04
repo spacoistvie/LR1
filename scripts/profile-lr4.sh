@@ -64,13 +64,15 @@ while (( $(date +%s) - begin < 340 )); do
         deleted=true
     fi
     job=$(k get job "$run" -o jsonpath='{.status.conditions[?(@.status=="True")].type}')
-    [[ "$job" == Failed ]] && { cat "$out/$mode-k6.txt"; exit 1; }
-    [[ "$job" == Complete ]] && break
+    case " $job " in
+        *" Failed "*|*" FailureTarget "*) cat "$out/$mode-k6.txt"; exit 1 ;;
+        *" Complete "*) break ;;
+    esac
     sleep 5
 done
 wait "$log_pid" || true
 cat "$out/$mode-k6.txt"
-[[ "$job" == Complete ]]
+[[ " $job " == *" Complete "* ]]
 if [[ "$mode" == availability ]]; then
     [[ "$deleted" == true ]]
     k rollout status deployment/order-service --timeout=120s

@@ -25,6 +25,7 @@ jobs:
           helm version --short
           kubectl version --client
       - name: Deploy and check the event flow
+        id: deploy
         run: |
           set -o pipefail
           mkdir -p results
@@ -32,6 +33,7 @@ jobs:
       - name: HPA under load
         run: bash scripts/profile-lr4.sh hpa results
       - name: Delete an Orders pod under load
+        if: "!cancelled() && steps.deploy.outcome == 'success'"
         run: bash scripts/profile-lr4.sh availability results
       - name: Collect diagnostics
         if: always()

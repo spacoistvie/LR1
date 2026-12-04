@@ -1,0 +1,492 @@
+bash scripts/deploy-lr4.sh "prod"
+[36mINFO[0m[0000] Creating node 'k3d-tradingcore-registry'
+[36mINFO[0m[0000] Pulling image 'docker.io/library/registry:2'
+[36mINFO[0m[0001] Successfully created registry 'k3d-tradingcore-registry'
+[36mINFO[0m[0001] Starting node 'k3d-tradingcore-registry'
+[36mINFO[0m[0002] Successfully created registry 'k3d-tradingcore-registry'
+# You can now use the registry like this (example):
+# 1. create a new cluster that uses this registry
+k3d cluster create --registry-use k3d-tradingcore-registry:5054
+
+# 2. tag an existing local image to be pushed to the registry
+docker tag nginx:latest k3d-tradingcore-registry:5054/mynginx:v0.1
+
+# 3. push that image to the registry
+docker push k3d-tradingcore-registry:5054/mynginx:v0.1
+
+# 4. run a pod that uses this image
+kubectl run mynginx --image k3d-tradingcore-registry:5054/mynginx:v0.1
+
+[36mINFO[0m[0000] portmapping '127.0.0.1:18080:80' targets the loadbalancer: defaulting to [servers:*:proxy agents:*:proxy]
+[36mINFO[0m[0000] Prep: Network
+[36mINFO[0m[0000] Created network 'k3d-tradingcore-lr4'
+[36mINFO[0m[0000] Created image volume k3d-tradingcore-lr4-images
+[36mINFO[0m[0000] Starting new tools node...
+[36mINFO[0m[0000] Pulling image 'ghcr.io/k3d-io/k3d-tools:5.8.3'
+[36mINFO[0m[0001] Creating node 'k3d-tradingcore-lr4-server-0'
+[36mINFO[0m[0001] Starting node 'k3d-tradingcore-lr4-tools'
+[36mINFO[0m[0001] Pulling image 'rancher/k3s:v1.32.5-k3s1'
+[36mINFO[0m[0003] Creating LoadBalancer 'k3d-tradingcore-lr4-serverlb'
+[36mINFO[0m[0004] Pulling image 'ghcr.io/k3d-io/k3d-proxy:5.8.3'
+[36mINFO[0m[0006] Using the k3d-tools node to gather environment information
+[36mINFO[0m[0006] HostIP: using network gateway 172.18.0.1 address
+[36mINFO[0m[0006] Starting cluster 'tradingcore-lr4'
+[36mINFO[0m[0006] Starting servers...
+[36mINFO[0m[0006] Starting node 'k3d-tradingcore-lr4-server-0'
+[36mINFO[0m[0014] All agents already running.
+[36mINFO[0m[0014] Starting helpers...
+[36mINFO[0m[0014] Starting node 'k3d-tradingcore-lr4-serverlb'
+[36mINFO[0m[0020] Injecting records for hostAliases (incl. host.k3d.internal) and for 3 network members into CoreDNS configmap...
+[36mINFO[0m[0023] Cluster 'tradingcore-lr4' created successfully!
+[36mINFO[0m[0023] You can now use it like this:
+kubectl cluster-info
+[36mINFO[0m[0000] Using the k3d-tools node to gather environment information
+[36mINFO[0m[0000] Starting new tools node...
+[36mINFO[0m[0000] Starting node 'k3d-tradingcore-lr4-tools'
+[36mINFO[0m[0000] HostIP: using network gateway 172.18.0.1 address
+[36mINFO[0m[0000] Starting cluster 'tradingcore-lr4'
+[36mINFO[0m[0000] All servers already running.
+[36mINFO[0m[0000] All agents already running.
+[36mINFO[0m[0000] All helpers already running.
+[36mINFO[0m[0000] Started cluster 'tradingcore-lr4'
+namespace/lab4-environment created
+secret/tradingcore-db created
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 463B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 ...
+
+#3 [auth] library/python:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 101B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 36.70kB done
+#5 DONE 0.0s
+
+#6 [builder 1/4] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#6 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 11.53MB / 29.84MB 0.1s
+#6 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0B / 1.29MB 0.1s
+#6 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0B / 12.12MB 0.1s
+#6 sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 10.37kB / 10.37kB done
+#6 sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217 1.75kB / 1.75kB done
+#6 sha256:d497f3e5689c500c07dd6c13dee73cd21ed4da604e09ecd99059843c09ab8cd6 5.66kB / 5.66kB done
+#6 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 0.2s done
+#6 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 1.29MB / 1.29MB 0.2s done
+#6 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 6.29MB / 12.12MB 0.2s
+#6 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861
+#6 sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 0B / 248B 0.2s
+#6 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 12.12MB / 12.12MB 0.2s done
+#6 sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 248B / 248B 0.2s done
+#6 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.8s done
+#6 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0.1s done
+#6 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.1s
+#6 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.5s done
+#6 extracting sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 done
+#6 DONE 1.7s
+
+#7 [runtime 2/6] WORKDIR /app
+#7 DONE 0.0s
+
+#8 [builder 2/4] WORKDIR /build
+#8 DONE 0.0s
+
+#9 [builder 3/4] COPY src/events/requirements.txt .
+#9 DONE 0.0s
+
+#10 [builder 4/4] RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+#10 1.500 Collecting fastapi==0.115.12 (from -r requirements.txt (line 1))
+#10 1.541   Downloading fastapi-0.115.12-py3-none-any.whl.metadata (27 kB)
+#10 1.572 Collecting uvicorn==0.34.2 (from -r requirements.txt (line 2))
+#10 1.583   Downloading uvicorn-0.34.2-py3-none-any.whl.metadata (6.5 kB)
+#10 1.600 Collecting psycopg==3.2.9 (from psycopg[binary]==3.2.9->-r requirements.txt (line 3))
+#10 1.611   Downloading psycopg-3.2.9-py3-none-any.whl.metadata (4.5 kB)
+#10 1.703 Collecting confluent-kafka==2.10.0 (from confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 1.715   Downloading confluent_kafka-2.10.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (22 kB)
+#10 1.803 Collecting starlette<0.47.0,>=0.40.0 (from fastapi==0.115.12->-r requirements.txt (line 1))
+#10 1.814   Downloading starlette-0.46.2-py3-none-any.whl.metadata (6.2 kB)
+#10 1.939 Collecting pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4 (from fastapi==0.115.12->-r requirements.txt (line 1))
+#10 1.950   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#10 1.980 Collecting typing-extensions>=4.8.0 (from fastapi==0.115.12->-r requirements.txt (line 1))
+#10 1.991   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#10 2.007 Collecting click>=7.0 (from uvicorn==0.34.2->-r requirements.txt (line 2))
+#10 2.018   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#10 2.026 Collecting h11>=0.8 (from uvicorn==0.34.2->-r requirements.txt (line 2))
+#10 2.037   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#10 2.062 Collecting attrs (from confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 2.073   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+#10 2.092 Collecting cachetools (from confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 2.102   Downloading cachetools-8.0.5-py3-none-any.whl.metadata (5.6 kB)
+#10 2.118 Collecting httpx>=0.26 (from confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 2.128   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+#10 2.152 Collecting authlib (from confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 2.163   Downloading authlib-1.9.11-py2.py3-none-any.whl.metadata (10 kB)
+#10 2.281 Collecting fastavro<2 (from confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 2.292   Downloading fastavro-1.14.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (6.3 kB)
+#10 2.313 Collecting requests (from confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 2.324   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#10 2.338 Collecting avro<2,>=1.11.1 (from confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 2.349   Downloading avro-1.12.2-py3-none-any.whl.metadata (1.8 kB)
+#10 2.473 Collecting psycopg-binary==3.2.9 (from psycopg[binary]==3.2.9->-r requirements.txt (line 3))
+#10 2.485   Downloading psycopg_binary-3.2.9-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (2.9 kB)
+#10 2.503 Collecting anyio (from httpx>=0.26->confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 2.514   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#10 2.530 Collecting certifi (from httpx>=0.26->confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 2.540   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#10 2.555 Collecting httpcore==1.* (from httpx>=0.26->confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 2.566   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#10 2.579 Collecting idna (from httpx>=0.26->confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 2.590   Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+#10 2.603 Collecting annotated-types>=0.6.0 (from pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4->fastapi==0.115.12->-r requirements.txt (line 1))
+#10 2.613   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#10 3.185 Collecting pydantic-core==2.50.5 (from pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4->fastapi==0.115.12->-r requirements.txt (line 1))
+#10 3.196   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#10 3.208 Collecting typing-inspection>=0.4.4 (from pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4->fastapi==0.115.12->-r requirements.txt (line 1))
+#10 3.219   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#10 3.429 Collecting cryptography>=45.0.1 (from authlib->confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 3.440   Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.5 kB)
+#10 3.453 Collecting joserfc>=1.6.8 (from authlib->confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 3.464   Downloading joserfc-1.8.0-py3-none-any.whl.metadata (3.1 kB)
+#10 3.569 Collecting charset_normalizer<4,>=2 (from requests->confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 3.580   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+#10 3.610 Collecting urllib3<3,>=1.26 (from requests->confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 3.621   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+#10 3.716 Collecting cffi>=2.0.0 (from cryptography>=45.0.1->authlib->confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 3.727   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+#10 3.744 Collecting pycparser (from cffi>=2.0.0->cryptography>=45.0.1->authlib->confluent-kafka[avro,schemaregistry]==2.10.0->-r requirements.txt (line 4))
+#10 3.755   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#10 3.771 Downloading fastapi-0.115.12-py3-none-any.whl (95 kB)
+#10 3.783 Downloading uvicorn-0.34.2-py3-none-any.whl (62 kB)
+#10 3.794 Downloading psycopg-3.2.9-py3-none-any.whl (202 kB)
+#10 3.808 Downloading confluent_kafka-2.10.0-cp312-cp312-manylinux_2_28_x86_64.whl (3.9 MB)
+#10 3.842    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 121.9 MB/s eta 0:00:00
+#10 3.853 Downloading psycopg_binary-3.2.9-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (4.4 MB)
+#10 3.872    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 281.5 MB/s eta 0:00:00
+#10 3.883 Downloading avro-1.12.2-py3-none-any.whl (134 kB)
+#10 3.894 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#10 3.906 Downloading fastavro-1.14.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (3.7 MB)
+#10 3.913    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 911.3 MB/s eta 0:00:00
+#10 3.924 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#10 3.935 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+#10 3.949 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#10 3.960 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#10 3.972 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#10 3.976    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 903.3 MB/s eta 0:00:00
+#10 3.989 Downloading starlette-0.46.2-py3-none-any.whl (72 kB)
+#10 4.000 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#10 4.010 Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+#10 4.021 Downloading authlib-1.9.11-py2.py3-none-any.whl (267 kB)
+#10 4.033 Downloading cachetools-8.0.5-py3-none-any.whl (19 kB)
+#10 4.044 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#10 4.054 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#10 4.065 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#10 4.077 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#10 4.089 Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+#10 4.100 Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)
+#10 4.110    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 729.1 MB/s eta 0:00:00
+#10 4.121 Downloading idna-3.21-py3-none-any.whl (69 kB)
+#10 4.132 Downloading joserfc-1.8.0-py3-none-any.whl (73 kB)
+#10 4.145 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#10 4.155 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+#10 4.166 Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+#10 4.178 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#10 4.299 Installing collected packages: urllib3, typing-extensions, pycparser, psycopg-binary, idna, h11, fastavro, confluent-kafka, click, charset_normalizer, certifi, cachetools, avro, attrs, annotated-types, uvicorn, typing-inspection, requests, pydantic-core, psycopg, httpcore, cffi, anyio, starlette, pydantic, httpx, cryptography, joserfc, fastapi, authlib
+#10 6.468 Successfully installed annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 authlib-1.9.11 avro-1.12.2 cachetools-8.0.5 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 click-8.5.1 confluent-kafka-2.10.0 cryptography-51.0.1 fastapi-0.115.12 fastavro-1.14.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.21 joserfc-1.8.0 psycopg-3.2.9 psycopg-binary-3.2.9 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 requests-2.34.2 starlette-0.46.2 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.0 uvicorn-0.34.2
+#10 6.468 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#10 6.527
+#10 6.527 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#10 6.527 [notice] To update, run: pip install --upgrade pip
+#10 DONE 6.8s
+
+#11 [runtime 3/6] COPY --from=builder /install /usr/local
+#11 DONE 0.2s
+
+#12 [runtime 4/6] COPY src/events/*.py ./
+#12 DONE 0.0s
+
+#13 [runtime 5/6] COPY docs/schema ./schema
+#13 DONE 0.0s
+
+#14 [runtime 6/6] COPY docs/api/openapi.yaml ./
+#14 DONE 0.0s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 1.0s done
+#15 writing image sha256:3a362406a14a3f81d8baf98690ca2fb09295722be4e8c621f041bcfff4f47fa5 done
+#15 naming to 127.0.0.1:5054/tradingcore-events:e03f846-1796402752 done
+#15 DONE 1.0s
+The push refers to repository [127.0.0.1:5054/tradingcore-events]
+8484523c6ac9: Preparing
+7164535996b3: Preparing
+b7430367d143: Preparing
+16e6b7a30c2a: Preparing
+86d052a3d145: Preparing
+7283aa262939: Preparing
+e1beed03d15a: Preparing
+dc8af65e94dc: Preparing
+54ae9782e24f: Preparing
+7283aa262939: Waiting
+e1beed03d15a: Waiting
+dc8af65e94dc: Waiting
+54ae9782e24f: Waiting
+b7430367d143: Pushed
+86d052a3d145: Pushed
+7164535996b3: Pushed
+8484523c6ac9: Pushed
+7283aa262939: Pushed
+dc8af65e94dc: Pushed
+e1beed03d15a: Pushed
+54ae9782e24f: Pushed
+16e6b7a30c2a: Pushed
+e03f846-1796402752: digest: sha256:2e89c07dda382d30775775b86625a6c83f620ed7408ed9874ec8f605a9134092 size: 2200
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 510B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:21-jre-alpine
+#2 ...
+
+#3 [auth] library/eclipse-temurin:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#4 [auth] library/maven:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#5 [internal] load metadata for docker.io/library/maven:3.9.11-eclipse-temurin-21
+#5 ...
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:21-jre-alpine
+#2 DONE 0.7s
+
+#5 [internal] load metadata for docker.io/library/maven:3.9.11-eclipse-temurin-21
+#5 DONE 0.8s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 101B done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 13.00kB done
+#7 DONE 0.0s
+
+#8 [stage-1 1/3] FROM docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+#8 resolve docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 done
+#8 extracting sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17
+#8 extracting sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17 0.1s done
+#8 sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 2.69kB / 2.69kB done
+#8 sha256:c788d7d9ddc1cf0cf38a1735e14792eb2ff4dc6886e9658771095b7e36a69523 1.95kB / 1.95kB done
+#8 sha256:5649cf3d873b6600b777ddff8a1a89cffbfa19755e5334bfb61136e8ec7a59a9 4.12kB / 4.12kB done
+#8 sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17 3.85MB / 3.85MB 0.1s done
+#8 sha256:cb99678e5a4c511e3ce1704bb2dab11f55fdcb4884a6cb5f7f1d0331af55ebda 1.05MB / 19.45MB 0.2s
+#8 sha256:89406ef15e5060d1ed62be38f450c33ae6a7bee6e62288d1224878fb28ecee15 22.02MB / 53.39MB 0.2s
+#8 sha256:7c3a5aabfc1c1e68cd531da3cbb8ebaaafc5555be34c42d4b28a6c8759d6f17b 127B / 127B 0.2s done
+#8 sha256:2db787ed6893691295d0621cc1eef284322e32579d35485522037222b0656ad6 0B / 2.46kB 0.2s
+#8 sha256:cb99678e5a4c511e3ce1704bb2dab11f55fdcb4884a6cb5f7f1d0331af55ebda 19.45MB / 19.45MB 0.3s done
+#8 sha256:89406ef15e5060d1ed62be38f450c33ae6a7bee6e62288d1224878fb28ecee15 53.39MB / 53.39MB 0.3s done
+#8 sha256:2db787ed6893691295d0621cc1eef284322e32579d35485522037222b0656ad6 2.46kB / 2.46kB 0.3s done
+#8 extracting sha256:cb99678e5a4c511e3ce1704bb2dab11f55fdcb4884a6cb5f7f1d0331af55ebda
+#8 extracting sha256:cb99678e5a4c511e3ce1704bb2dab11f55fdcb4884a6cb5f7f1d0331af55ebda 0.5s done
+#8 extracting sha256:89406ef15e5060d1ed62be38f450c33ae6a7bee6e62288d1224878fb28ecee15 0.1s
+#8 extracting sha256:89406ef15e5060d1ed62be38f450c33ae6a7bee6e62288d1224878fb28ecee15 0.8s done
+#8 extracting sha256:7c3a5aabfc1c1e68cd531da3cbb8ebaaafc5555be34c42d4b28a6c8759d6f17b
+#8 extracting sha256:7c3a5aabfc1c1e68cd531da3cbb8ebaaafc5555be34c42d4b28a6c8759d6f17b done
+#8 extracting sha256:2db787ed6893691295d0621cc1eef284322e32579d35485522037222b0656ad6 done
+#8 DONE 2.9s
+
+#9 [stage-1 2/3] WORKDIR /app
+#9 DONE 0.0s
+
+#10 [build 1/6] FROM docker.io/library/maven:3.9.11-eclipse-temurin-21@sha256:6fdc855a6ed81d288ca7ca37ac6ff5e9308b612485c0801d70b25a858c83d237
+#10 resolve docker.io/library/maven:3.9.11-eclipse-temurin-21@sha256:6fdc855a6ed81d288ca7ca37ac6ff5e9308b612485c0801d70b25a858c83d237 done
+#10 sha256:6fdc855a6ed81d288ca7ca37ac6ff5e9308b612485c0801d70b25a858c83d237 6.65kB / 6.65kB done
+#10 sha256:463a1849665463254b2dd56e3a5b316f1596bc93d0571065c06ea05bb48ab8f4 2.91kB / 2.91kB done
+#10 sha256:b9611ad9b2f6ebef1c9369a32d794718fc28ebe2b9bb37b81a64b731370907bd 9.83kB / 9.83kB done
+#10 sha256:20043066d3d5c78b45520c5707319835ac7d1f3d7f0dded0138ea0897d6a3188 29.72MB / 29.72MB 0.4s done
+#10 sha256:b7f312f519fbac7fa8ab5e034ea3afc3f2f0e15c1b4f93c20f0ef6bdf5e3ba72 22.96MB / 22.96MB 0.5s done
+#10 sha256:388658fb69f54e5682104e6b0cf9b8753587e33278a43c2254254fb595999c52 157.84MB / 157.84MB 1.6s done
+#10 extracting sha256:20043066d3d5c78b45520c5707319835ac7d1f3d7f0dded0138ea0897d6a3188 1.0s done
+#10 sha256:54b92ed1102d0a97c89567511b8a3e40e6283e43958991cc108b411f7eec78e4 158B / 158B 0.5s done
+#10 sha256:919c22d58535d0a293684e9385c199a76f0a3c4cdfdb02257191974dc2dabfa1 2.28kB / 2.28kB 0.5s done
+#10 sha256:8349365ad94cf3ebc9ff663af386f8e662102fd7528d7d5638df47ab9d044df7 22.54MB / 22.54MB 0.6s done
+#10 sha256:8583823b44413993005cb4de17065cb25a621db74ca76da9e356a8cbe97a6ff9 9.24MB / 9.24MB 0.6s done
+#10 sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 32B / 32B 0.7s done
+#10 sha256:8167b4f972e8721f72bf03a1fdc669b803dfc262b27a60d62ee7486548e1c565 853B / 853B 0.7s done
+#10 sha256:583816d0be0cf3bcb3dfd452a52a7616ed7d9f22fe7f9c7be06c6d39baf0dd92 155B / 155B 0.8s done
+#10 extracting sha256:b7f312f519fbac7fa8ab5e034ea3afc3f2f0e15c1b4f93c20f0ef6bdf5e3ba72 0.8s done
+#10 extracting sha256:388658fb69f54e5682104e6b0cf9b8753587e33278a43c2254254fb595999c52 0.1s
+#10 extracting sha256:388658fb69f54e5682104e6b0cf9b8753587e33278a43c2254254fb595999c52 1.3s done
+#10 extracting sha256:54b92ed1102d0a97c89567511b8a3e40e6283e43958991cc108b411f7eec78e4
+#10 extracting sha256:54b92ed1102d0a97c89567511b8a3e40e6283e43958991cc108b411f7eec78e4 done
+#10 extracting sha256:919c22d58535d0a293684e9385c199a76f0a3c4cdfdb02257191974dc2dabfa1 done
+#10 extracting sha256:8349365ad94cf3ebc9ff663af386f8e662102fd7528d7d5638df47ab9d044df7 0.1s
+#10 extracting sha256:8349365ad94cf3ebc9ff663af386f8e662102fd7528d7d5638df47ab9d044df7 0.7s done
+#10 extracting sha256:8583823b44413993005cb4de17065cb25a621db74ca76da9e356a8cbe97a6ff9 0.1s done
+#10 extracting sha256:8167b4f972e8721f72bf03a1fdc669b803dfc262b27a60d62ee7486548e1c565 done
+#10 extracting sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 done
+#10 extracting sha256:583816d0be0cf3bcb3dfd452a52a7616ed7d9f22fe7f9c7be06c6d39baf0dd92 done
+#10 DONE 5.6s
+
+#11 [build 2/6] WORKDIR /workspace/src/api-gateway
+#11 DONE 0.0s
+
+#12 [build 3/6] COPY src/api-gateway/pom.xml .
+#12 DONE 0.0s
+
+#13 [build 4/6] COPY src/api-gateway/src ./src
+#13 DONE 0.0s
+
+#14 [build 5/6] COPY docs/api/openapi.yaml /workspace/docs/api/openapi.yaml
+#14 DONE 0.0s
+
+#15 [build 6/6] RUN --mount=type=cache,id=tradingcore-api-gateway,target=/root/.m2 mvn -B -ntp package
+#15 1.420 [INFO] Scanning for projects...
+#15 5.039 [INFO]
+#15 5.040 [INFO] --------------------< com.tradingcore:api-gateway >---------------------
+#15 5.040 [INFO] Building API Gateway 1.0.0
+#15 5.040 [INFO]   from pom.xml
+#15 5.040 [INFO] --------------------------------[ jar ]---------------------------------
+#15 13.51 [INFO]
+#15 13.51 [INFO] --- resources:3.3.1:resources (default-resources) @ api-gateway ---
+#15 14.39 [INFO] Copying 1 resource from src/main/resources to target/classes
+#15 14.39 [INFO] Copying 1 resource from ../../docs/api to target/classes/static
+#15 14.39 [INFO]
+#15 14.39 [INFO] --- compiler:3.13.0:compile (default-compile) @ api-gateway ---
+#15 15.25 [INFO] Recompiling the module because of changed source code.
+#15 15.26 [INFO] Compiling 4 source files with javac [debug parameters release 21] to target/classes
+#15 16.25 [INFO]
+#15 16.25 [INFO] --- resources:3.3.1:testResources (default-testResources) @ api-gateway ---
+#15 16.25 [INFO] skip non existing resourceDirectory /workspace/src/api-gateway/src/test/resources
+#15 16.25 [INFO]
+#15 16.25 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ api-gateway ---
+#15 16.26 [INFO] Recompiling the module because of changed dependency.
+#15 16.26 [INFO] Compiling 1 source file with javac [debug parameters release 21] to target/test-classes
+#15 16.55 [INFO]
+#15 16.55 [INFO] --- surefire:3.2.5:test (default-test) @ api-gateway ---
+#15 18.88 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+#15 19.26 [INFO]
+#15 19.26 [INFO] -------------------------------------------------------
+#15 19.26 [INFO]  T E S T S
+#15 19.26 [INFO] -------------------------------------------------------
+#15 19.78 [INFO] Running com.tradingcore.gateway.config.GatewayConfigTest
+#15 20.41 [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.605 s -- in com.tradingcore.gateway.config.GatewayConfigTest
+#15 20.44 [INFO]
+#15 20.44 [INFO] Results:
+#15 20.44 [INFO]
+#15 20.44 [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+#15 20.44 [INFO]
+#15 20.44 [INFO]
+#15 20.44 [INFO] --- jar:3.4.2:jar (default-jar) @ api-gateway ---
+#15 21.59 [INFO] Building jar: /workspace/src/api-gateway/target/api-gateway-1.0.0.jar
+#15 21.63 [INFO]
+#15 21.63 [INFO] --- spring-boot:3.3.4:repackage (repackage) @ api-gateway ---
+#15 23.66 [INFO] Replacing main artifact /workspace/src/api-gateway/target/api-gateway-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#15 23.66 [INFO] The original artifact has been renamed to /workspace/src/api-gateway/target/api-gateway-1.0.0.jar.original
+#15 23.66 [INFO] ------------------------------------------------------------------------
+#15 23.66 [INFO] BUILD SUCCESS
+#15 23.66 [INFO] ------------------------------------------------------------------------
+#15 23.66 [INFO] Total time:  22.265 s
+#15 23.66 [INFO] Finished at: 2026-12-04T16:46:41Z
+#15 23.66 [INFO] ------------------------------------------------------------------------
+#15 DONE 23.8s
+
+#16 [stage-1 3/3] COPY --from=build /workspace/src/api-gateway/target/*.jar app.jar
+#16 DONE 0.0s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 0.3s done
+#17 writing image sha256:522ef8a5bd83d32b32ddb0220b11a3246bdf90e2ea0425bfa2c0295a4dad8865 done
+#17 naming to 127.0.0.1:5054/tradingcore-gateway:e03f846-1796402752 done
+#17 DONE 0.3s
+The push refers to repository [127.0.0.1:5054/tradingcore-gateway]
+e9eb6677bb0b: Preparing
+3b7c23e3abe0: Preparing
+4ef60dc20e69: Preparing
+f42e7f2fb4ef: Preparing
+824cf51ce17e: Preparing
+83f9fb887900: Preparing
+75f1d9657d88: Preparing
+75f1d9657d88: Waiting
+83f9fb887900: Waiting
+4ef60dc20e69: Pushed
+f42e7f2fb4ef: Pushed
+3b7c23e3abe0: Pushed
+75f1d9657d88: Pushed
+e9eb6677bb0b: Pushed
+83f9fb887900: Pushed
+824cf51ce17e: Pushed
+e03f846-1796402752: digest: sha256:233787dbd3b80580da013197497f10f54a30112b75dc0bf934a0b67b791e871c size: 1785
+Saving 1 charts
+Downloading kafka from repo oci://registry-1.docker.io/bitnamicharts
+Pulled: registry-1.docker.io/bitnamicharts/kafka:32.4.3
+Digest: sha256:12b98a1b358a6bc10c498817c801bd49e4a9d4c965af8acbe5a70764ec836997
+Deleting outdated charts
+Release "tradingcore" does not exist. Installing it now.
+NAME: tradingcore
+LAST DEPLOYED: Fri Dec  4 16:46:49 2026
+NAMESPACE: lab4-environment
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io condition met
+deployment "order-service" successfully rolled out
+pod/order-service-866749b6cc-5p4lp condition met
+pod/order-service-866749b6cc-xc5gj condition met
+NAME                             READY   STATUS    RESTARTS   AGE
+order-service-866749b6cc-5p4lp   1/1     Running   0          108s
+order-service-866749b6cc-xc5gj   1/1     Running   0          2m3s
+deployment "payment-service" successfully rolled out
+pod/payment-service-7f47d9d957-hddkz condition met
+pod/payment-service-7f47d9d957-nm698 condition met
+NAME                               READY   STATUS    RESTARTS   AGE
+payment-service-7f47d9d957-hddkz   1/1     Running   0          2m3s
+payment-service-7f47d9d957-nm698   1/1     Running   0          2m3s
+deployment "api-gateway" successfully rolled out
+pod/api-gateway-84976bc79d-c6qdt condition met
+pod/api-gateway-84976bc79d-nmkxk condition met
+NAME                           READY   STATUS    RESTARTS   AGE
+api-gateway-84976bc79d-c6qdt   1/1     Running   0          2m4s
+api-gateway-84976bc79d-nmkxk   1/1     Running   0          2m4s
+NAME                               READY   STATUS    RESTARTS   AGE
+api-gateway-84976bc79d-c6qdt       1/1     Running   0          2m4s
+api-gateway-84976bc79d-nmkxk       1/1     Running   0          2m4s
+order-service-866749b6cc-5p4lp     1/1     Running   0          109s
+order-service-866749b6cc-xc5gj     1/1     Running   0          2m4s
+payment-service-7f47d9d957-hddkz   1/1     Running   0          2m4s
+payment-service-7f47d9d957-nm698   1/1     Running   0          2m4s
+postgres-66c8f9fdc4-pps2l          1/1     Running   0          2m4s
+redis-768f8849f8-zzq6w             1/1     Running   0          2m4s
+schema-registry-7545fcdf47-q8hts   1/1     Running   0          2m4s
+tradingcore-kafka-controller-0     1/1     Running   0          2m4s
+tradingcore-kafka-controller-1     1/1     Running   0          2m3s
+tradingcore-kafka-controller-2     1/1     Running   0          2m3s
+NAME                                    CLASS     HOSTS       ADDRESS      PORTS   AGE
+ingress.networking.k8s.io/tradingcore   traefik   api.local   172.18.0.3   80      2m4s
+
+NAME                                                REFERENCE                  TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/order-service   Deployment/order-service   cpu: <unknown>/60%   2         5         2          2m4s
+
+NAME                                                      MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/api-gateway                    1               N/A               1                     2m4s
+poddisruptionbudget.policy/order-service                  1               N/A               1                     2m4s
+poddisruptionbudget.policy/payment-service                1               N/A               1                     2m4s
+poddisruptionbudget.policy/tradingcore-kafka-broker       N/A             1                 0                     2m4s
+poddisruptionbudget.policy/tradingcore-kafka-controller   N/A             1                 1                     2m4s
+Ingress /openapi.yaml HTTP 200
+Ingress /api/accounts/550e8400-e29b-41d4-a716-446655440000 HTTP 200
+Ingress /api/orders?accountId=550e8400-e29b-41d4-a716-446655440000 HTTP 200
+Kafka/Avro: 14d2e6f9-6297-47f6-aea0-1c65269aa061 ACCEPTED, heldFiat=1.0
