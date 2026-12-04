@@ -1,0 +1,88 @@
+{{- range $key, $app := .Values.apps }}
+{{- $labels := dict "root" $ "component" $app.service }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $app.service }}
+  labels: {{ include "tradingcore.selector" $labels | nindent 4 }}
+spec:
+  {{- if not (and $.Values.hpa.enabled (eq $key "order")) }}
+  replicas: {{ $app.replicas }}
+  {{- end }}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {{ include "tradingcore.selector" $labels | nindent 6 }}
+  template:
+    metadata:
+      labels: {{ include "tradingcore.selector" $labels | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ $.Values.shutdown.graceSeconds }}
+      securityContext: {runAsNonRoot: true, runAsUser: 1001, runAsGroup: 1001, seccompProfile: {type: RuntimeDefault}}
+      {{- if $app.role }}
+      initContainers:
+        - name: wait-for-infrastructure
+          image: {{ printf "%s/%s:%s" $.Values.imageRegistry $app.image $.Values.imageTag | quote }}
+          envFrom:
+            - configMapRef: {name: tradingcore-runtime}
+          env:
+            - name: PGHOST
+              value: postgres
+            - name: PGUSER
+              value: {{ $.Values.postgres.user | quote }}
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: {{ $.Values.postgres.existingSecret }}, key: password}}
+            - name: PGDATABASE
+              value: {{ ternary $.Values.postgres.ordersDB $.Values.postgres.paymentsDB (eq $key "order") | quote }}
+          command: ["python","-c"]
+          args:
+            - |
+              import os
+              import psycopg
+              from urllib.request import urlopen
+              for topic in ('orders.created','reservations.completed'):
+                  with urlopen(os.environ['SCHEMA_REGISTRY_URL'] + '/subjects/' + topic + '-value/versions/latest', timeout=5):
+                      pass
+              with psycopg.connect(connect_timeout=3) as db:
+                  db.execute('SELECT 1')
+      {{- end }}
+      containers:
+        - name: app
+          image: {{ printf "%s/%s:%s" $.Values.imageRegistry $app.image $.Values.imageTag | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          ports: [{name: http, containerPort: {{ $app.port }}}]
+          envFrom:
+            - configMapRef: {name: tradingcore-runtime}
+          {{- if $app.role }}
+          env:
+            - name: SERVICE_ROLE
+              value: {{ $app.role | quote }}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ $.Values.postgres.existingSecret }}, key: password}}
+            - name: DATABASE_URL
+              value: {{ printf "postgresql://%s:$(DB_PASSWORD)@postgres/%s" $.Values.postgres.user (ternary $.Values.postgres.ordersDB $.Values.postgres.paymentsDB (eq $key "order")) | quote }}
+          {{- end }}
+          resources: {{ toYaml $app.resources | nindent 12 }}
+          startupProbe:
+            httpGet: {path: {{ $app.ready | quote }}, port: http}
+            periodSeconds: 2
+            failureThreshold: 60
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet: {path: {{ $app.ready | quote }}, port: http}
+            periodSeconds: 3
+            failureThreshold: 2
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket: {port: http}
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 2
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh","-c","sleep {{ $.Values.shutdown.drainSeconds }}"]
+{{- end }}

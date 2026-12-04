@@ -21,3 +21,4 @@ venv/
 
 # ЛР2
 target/
+/helm/microservices-app/charts/

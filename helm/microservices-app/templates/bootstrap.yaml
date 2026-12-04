@@ -1,0 +1,60 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: tradingcore-bootstrap-{{ .Release.Revision }}
+  labels: {app: tradingcore-bootstrap, app.kubernetes.io/instance: {{ .Release.Name | quote }}}
+spec:
+  activeDeadlineSeconds: 600
+  backoffLimit: 4
+  ttlSecondsAfterFinished: 900
+  template:
+    metadata:
+      labels: {app: tradingcore-bootstrap, app.kubernetes.io/instance: {{ .Release.Name | quote }}}
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      initContainers:
+        - name: topics
+          image: {{ .Values.adminImage | quote }}
+          envFrom:
+            - configMapRef: {name: tradingcore-runtime}
+          command: ["/bin/bash", "/config/topics.sh"]
+          volumeMounts:
+            - {name: config, mountPath: /config}
+      containers:
+        - name: schemas
+          image: {{ printf "%s/%s:%s" .Values.imageRegistry .Values.apps.order.image .Values.imageTag | quote }}
+          envFrom:
+            - configMapRef: {name: tradingcore-runtime}
+          command: ["python", "-c"]
+          args:
+            - |
+              import json, os, time
+              from pathlib import Path
+              from urllib.request import Request, urlopen
+
+              base = os.environ["SCHEMA_REGISTRY_URL"]
+              def call(path, method, payload):
+                  request = Request(base + path, method=method, data=json.dumps(payload).encode(),
+                                    headers={"Content-Type": "application/vnd.schemaregistry.v1+json"})
+                  with urlopen(request, timeout=8) as response:
+                      return json.load(response)
+
+              for topic, schema in (("orders.created", "OrderCreatedEvent"),
+                                    ("reservations.completed", "ReservationCompletedEvent")):
+                  subject = topic + "-value"
+                  for attempt in range(25):
+                      try:
+                          call("/config/" + subject, "PUT", {"compatibility": "BACKWARD"})
+                          result = call(f"/subjects/{subject}/versions", "POST",
+                                        {"schema": Path(f"/app/schema/{schema}.avsc").read_text(), "schemaType": "AVRO"})
+                          print(subject, result, flush=True)
+                          break
+                      except (OSError, TimeoutError) as error:
+                          if attempt == 24:
+                              raise
+                          print(error, flush=True)
+                          time.sleep(3)
+      volumes:
+        - name: config
+          configMap: {name: tradingcore-init}

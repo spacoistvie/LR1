@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tradingcore-runtime
+data:
+  KAFKA_BOOTSTRAP_SERVERS: {{ required "Set kafkaBootstrap" .Values.kafkaBootstrap | quote }}
+  SCHEMA_REGISTRY_URL: {{ printf "http://schema-registry:%v" .Values.registryPort | quote }}
+  ACCOUNT_SERVICE_URL: {{ printf "http://%s:%v" .Values.apps.payment.service .Values.apps.payment.port | quote }}
+  ORDER_SERVICE_URL: {{ printf "http://%s:%v" .Values.apps.order.service .Values.apps.order.port | quote }}
+  SPRING_DATA_REDIS_HOST: redis
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tradingcore-init
+data:
+  init.sql: |
+    CREATE DATABASE {{ .Values.postgres.ordersDB }};
+    CREATE DATABASE {{ .Values.postgres.paymentsDB }};
+  topics.sh: |
+    set -eu
+    until kafka-topics --bootstrap-server "$KAFKA_BOOTSTRAP_SERVERS" --list >/dev/null; do sleep 3; done
+    for topic in orders.created reservations.completed; do
+      kafka-topics --bootstrap-server "$KAFKA_BOOTSTRAP_SERVERS" --create --if-not-exists \
+        --topic "$topic" --partitions {{ .Values.topics.partitions }} \
+        --replication-factor {{ .Values.topics.replicas }} --config min.insync.replicas={{ .Values.topics.minISR }}
+      kafka-topics --bootstrap-server "$KAFKA_BOOTSTRAP_SERVERS" --describe --topic "$topic"
+    done

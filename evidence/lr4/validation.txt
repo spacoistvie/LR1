@@ -1,0 +1,15 @@
+v3.18.6+gb76a950
+NAME 	VERSION	REPOSITORY                              	STATUS
+kafka	32.4.3 	oci://registry-1.docker.io/bitnamicharts	ok
+
+==> Linting helm/microservices-app
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+==> Linting helm/microservices-app
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+dev: selectors, probes, Ingress, Kafka replicas and HPA/PDB gates OK
+prod: selectors, probes, Ingress, Kafka replicas and HPA/PDB gates OK
+Shell, Python and k6 JS syntax OK

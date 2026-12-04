@@ -1,0 +1,6 @@
+hpa: {enabled: false}
+pdb: {enabled: false}
+apps:
+  order: {replicas: 1}
+  payment: {replicas: 1}
+  gateway: {replicas: 1}

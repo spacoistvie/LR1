@@ -1,34 +1,27 @@
-.PHONY: deploy up down verify logs load chaos replay test-api test-rate-limit build-docs lint
+.PHONY: deploy verify profile availability logs render lint
 
-deploy up:
-	docker compose up --build --detach --wait --wait-timeout 240
+PROFILE ?= prod
 
-down:
-	docker compose down
+deploy:
+	bash scripts/deploy-lr4.sh "$(PROFILE)"
 
 verify:
-	bash scripts/verify-cluster.sh
+	bash verify.sh
+
+profile:
+	bash scripts/profile-lr4.sh hpa
+
+availability:
+	bash scripts/profile-lr4.sh availability
 
 logs:
-	docker compose logs --tail=100 order-service payment-service kafka-init schema-init
+	bash -c 'source scripts/lr4-env.sh; k logs -l app=payment-service --all-containers=false -c app --prefix --tail=50'
 
-load:
-	python3 tests/load/load.py
-
-chaos:
-	python3 scripts/scenarios.py chaos
-
-replay:
-	python3 scripts/scenarios.py replay
-
-test-api:
-	bash scripts/test-api.sh
-
-test-rate-limit:
-	bash scripts/test-rate-limit.sh
-
-build-docs:
-	python3 scripts/build-docs.py
+render:
+	helm dependency build helm/microservices-app
+	helm template tradingcore helm/microservices-app -n lab4-environment -f helm/microservices-app/values-prod.yaml
 
 lint:
-	sh scripts/lint.sh
+	helm dependency build helm/microservices-app
+	helm lint --strict helm/microservices-app -f helm/microservices-app/values-dev.yaml
+	helm lint --strict helm/microservices-app -f helm/microservices-app/values-prod.yaml

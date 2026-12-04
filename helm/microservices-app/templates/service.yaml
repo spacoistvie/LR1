@@ -1,0 +1,10 @@
+{{- range $app := .Values.apps }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $app.service }}
+spec:
+  selector: {{ include "tradingcore.selector" (dict "root" $ "component" $app.service) | nindent 4 }}
+  ports: [{name: http, port: {{ $app.port }}, targetPort: http}]
+{{- end }}

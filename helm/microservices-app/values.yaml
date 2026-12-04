@@ -1,0 +1,93 @@
+ingress:
+  className: traefik
+  host: api.local
+imageRegistry: k3d-tradingcore-registry:5054
+imageTag: lr4
+kafka:
+  enabled: true
+  fullnameOverride: tradingcore-kafka
+  global:
+    security:
+      allowInsecureImages: true
+  image:
+    repository: bitnamilegacy/kafka
+    tag: 4.0.0-debian-12-r10
+  listeners:
+    client: {protocol: PLAINTEXT}
+    controller: {protocol: PLAINTEXT}
+    interbroker: {protocol: PLAINTEXT}
+  controller:
+    replicaCount: 3
+    controllerOnly: false
+    heapOpts: "-Xms256m -Xmx384m"
+    resources:
+      requests: {cpu: 100m, memory: 512Mi}
+      limits: {memory: 850Mi}
+    persistence: {size: 1Gi}
+    overrideConfiguration:
+      auto.create.topics.enable: "false"
+      default.replication.factor: 3
+      offsets.topic.replication.factor: 3
+      transaction.state.log.replication.factor: 3
+      transaction.state.log.min.isr: 2
+      min.insync.replicas: 2
+  broker: {replicaCount: 0}
+kafkaBootstrap: tradingcore-kafka:9092
+topics:
+  partitions: 3
+  replicas: 3
+  minISR: 2
+postgres:
+  image: postgres:16-alpine
+  user: trading
+  database: trading
+  existingSecret: tradingcore-db
+  storage: 2Gi
+  ordersDB: trading_orders
+  paymentsDB: trading_payments
+registryImage: confluentinc/cp-schema-registry:7.7.1
+adminImage: confluentinc/cp-kafka:7.7.1
+registryPort: 8081
+redisImage: redis:7.4-alpine
+apps:
+  order:
+    service: order-service
+    role: orders
+    image: tradingcore-events
+    port: 8080
+    ready: /health
+    replicas: 1
+    resources:
+      requests: {cpu: 25m, memory: 96Mi}
+      limits: {cpu: 500m, memory: 256Mi}
+  payment:
+    service: payment-service
+    role: payments
+    image: tradingcore-events
+    port: 8080
+    ready: /health
+    replicas: 1
+    resources:
+      requests: {cpu: 25m, memory: 96Mi}
+      limits: {cpu: 500m, memory: 256Mi}
+  gateway:
+    service: api-gateway
+    image: tradingcore-gateway
+    port: 8080
+    ready: /openapi.yaml
+    replicas: 1
+    resources:
+      requests: {cpu: 100m, memory: 192Mi}
+      limits: {cpu: 750m, memory: 384Mi}
+hpa:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  cpu: 60
+  scaleDownSeconds: 90
+pdb:
+  enabled: false
+  minAvailable: 1
+shutdown:
+  drainSeconds: 5
+  graceSeconds: 30

@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tradingcore
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    - host: {{ .Values.ingress.host | quote }}
+      http:
+        paths:
+          {{- range $route := list (dict "path" "/api/orders" "app" .Values.apps.order) (dict "path" "/api/accounts" "app" .Values.apps.payment) (dict "path" "/" "app" .Values.apps.gateway) }}
+          - path: {{ $route.path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $route.app.service }}
+                port: {number: {{ $route.app.port }}}
+          {{- end }}

@@ -1,0 +1,13 @@
+{{- if .Values.pdb.enabled }}
+{{- range $app := .Values.apps }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $app.service }}
+spec:
+  minAvailable: {{ $.Values.pdb.minAvailable }}
+  selector:
+    matchLabels: {{ include "tradingcore.selector" (dict "root" $ "component" $app.service) | nindent 6 }}
+{{- end }}
+{{- end }}

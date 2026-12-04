@@ -1,0 +1,1092 @@
+---
+# Source: microservices-app/charts/kafka/templates/controller-eligible/networkpolicy.yaml
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: tradingcore-kafka-controller
+  namespace: "lab4-environment"
+  labels:
+    app.kubernetes.io/instance: tradingcore
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 4.0.0
+    helm.sh/chart: kafka-32.4.3
+    app.kubernetes.io/component: controller-eligible
+    app.kubernetes.io/part-of: kafka
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: tradingcore
+      app.kubernetes.io/name: kafka
+      app.kubernetes.io/component: controller-eligible
+      app.kubernetes.io/part-of: kafka
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - {}
+  ingress:
+    # Allow client connections
+    - ports:
+        - port: 9093
+        - port: 9092
+        - port: 9094
+---
+# Source: microservices-app/charts/kafka/templates/broker/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: tradingcore-kafka-broker
+  namespace: "lab4-environment"
+  labels:
+    app.kubernetes.io/instance: tradingcore
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 4.0.0
+    helm.sh/chart: kafka-32.4.3
+    app.kubernetes.io/component: broker
+    app.kubernetes.io/part-of: kafka
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: tradingcore
+      app.kubernetes.io/name: kafka
+      app.kubernetes.io/component: broker
+      app.kubernetes.io/part-of: kafka
+---
+# Source: microservices-app/charts/kafka/templates/controller-eligible/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: tradingcore-kafka-controller
+  namespace: "lab4-environment"
+  labels:
+    app.kubernetes.io/instance: tradingcore
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 4.0.0
+    helm.sh/chart: kafka-32.4.3
+    app.kubernetes.io/component: controller-eligible
+    app.kubernetes.io/part-of: kafka
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: tradingcore
+      app.kubernetes.io/name: kafka
+      app.kubernetes.io/component: controller-eligible
+      app.kubernetes.io/part-of: kafka
+---
+# Source: microservices-app/templates/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: api-gateway
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: "api-gateway"
+      app.kubernetes.io/instance: "tradingcore"
+---
+# Source: microservices-app/templates/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: order-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: "order-service"
+      app.kubernetes.io/instance: "tradingcore"
+---
+# Source: microservices-app/templates/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: payment-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: "payment-service"
+      app.kubernetes.io/instance: "tradingcore"
+---
+# Source: microservices-app/charts/kafka/templates/provisioning/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tradingcore-kafka-provisioning
+  namespace: "lab4-environment"
+  labels:
+    app.kubernetes.io/instance: tradingcore
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 4.0.0
+    helm.sh/chart: kafka-32.4.3
+automountServiceAccountToken: false
+---
+# Source: microservices-app/charts/kafka/templates/rbac/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tradingcore-kafka
+  namespace: "lab4-environment"
+  labels:
+    app.kubernetes.io/instance: tradingcore
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 4.0.0
+    helm.sh/chart: kafka-32.4.3
+    app.kubernetes.io/component: kafka
+automountServiceAccountToken: false
+---
+# Source: microservices-app/charts/kafka/templates/secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: tradingcore-kafka-kraft
+  namespace: "lab4-environment"
+  labels:
+    app.kubernetes.io/instance: tradingcore
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 4.0.0
+    helm.sh/chart: kafka-32.4.3
+type: Opaque
+data:
+  cluster-id: "U2pUQm1mZ2dNWU1CYmZBUVZRS1RlNg=="
+  controller-0-id: "TzhCQWdmRktzNGxic0p6T0ZyUjFDWA=="
+  controller-1-id: "cFJmUk1UTlpTc1MxbXJDT0FNNTg2MA=="
+  controller-2-id: "VzNqemwzbWlSTkMwT2p1bE5iazhRaw=="
+---
+# Source: microservices-app/charts/kafka/templates/controller-eligible/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tradingcore-kafka-controller-configuration
+  namespace: "lab4-environment"
+  labels:
+    app.kubernetes.io/instance: tradingcore
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 4.0.0
+    helm.sh/chart: kafka-32.4.3
+    app.kubernetes.io/component: controller-eligible
+    app.kubernetes.io/part-of: kafka
+data:
+  server.properties: |-
+    advertised.listeners=CLIENT://advertised-address-placeholder:9092,INTERNAL://advertised-address-placeholder:9094
+    auto.create.topics.enable=false
+    controller.listener.names=CONTROLLER
+    controller.quorum.bootstrap.servers=tradingcore-kafka-controller-0.tradingcore-kafka-controller-headless.lab4-environment.svc.cluster.local:9093,tradingcore-kafka-controller-1.tradingcore-kafka-controller-headless.lab4-environment.svc.cluster.local:9093,tradingcore-kafka-controller-2.tradingcore-kafka-controller-headless.lab4-environment.svc.cluster.local:9093
+    default.replication.factor=3
+    inter.broker.listener.name=INTERNAL
+    listener.security.protocol.map=CONTROLLER:PLAINTEXT,CLIENT:PLAINTEXT,INTERNAL:PLAINTEXT
+    listeners=CLIENT://:9092,INTERNAL://:9094,CONTROLLER://:9093
+    log.dir=/bitnami/kafka/data
+    logs.dir=/opt/bitnami/kafka/logs
+    min.insync.replicas=2
+    offsets.topic.replication.factor=3
+    process.roles=controller,broker
+    transaction.state.log.min.isr=2
+    transaction.state.log.replication.factor=3
+---
+# Source: microservices-app/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tradingcore-runtime
+data:
+  KAFKA_BOOTSTRAP_SERVERS: "tradingcore-kafka:9092"
+  SCHEMA_REGISTRY_URL: "http://schema-registry:8081"
+  ACCOUNT_SERVICE_URL: "http://payment-service:8080"
+  ORDER_SERVICE_URL: "http://order-service:8080"
+  SPRING_DATA_REDIS_HOST: redis
+---
+# Source: microservices-app/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tradingcore-init
+data:
+  init.sql: |
+    CREATE DATABASE trading_orders;
+    CREATE DATABASE trading_payments;
+  topics.sh: |
+    set -eu
+    until kafka-topics --bootstrap-server "$KAFKA_BOOTSTRAP_SERVERS" --list >/dev/null; do sleep 3; done
+    for topic in orders.created reservations.completed; do
+      kafka-topics --bootstrap-server "$KAFKA_BOOTSTRAP_SERVERS" --create --if-not-exists \
+        --topic "$topic" --partitions 3 \
+        --replication-factor 3 --config min.insync.replicas=2
+      kafka-topics --bootstrap-server "$KAFKA_BOOTSTRAP_SERVERS" --describe --topic "$topic"
+    done
+---
+# Source: microservices-app/templates/postgres.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tradingcore-postgres
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 2Gi}
+---
+# Source: microservices-app/charts/kafka/templates/controller-eligible/svc-headless.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: tradingcore-kafka-controller-headless
+  namespace: "lab4-environment"
+  labels:
+    app.kubernetes.io/instance: tradingcore
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 4.0.0
+    helm.sh/chart: kafka-32.4.3
+    app.kubernetes.io/component: controller-eligible
+    app.kubernetes.io/part-of: kafka
+spec:
+  type: ClusterIP
+  clusterIP: None
+  publishNotReadyAddresses: true
+  ports:
+    - name: tcp-interbroker
+      port: 9094
+      protocol: TCP
+      targetPort: interbroker
+    - name: tcp-client
+      port: 9092
+      protocol: TCP
+      targetPort: client
+    - name: tcp-controller
+      protocol: TCP
+      port: 9093
+      targetPort: controller
+  selector:
+    app.kubernetes.io/instance: tradingcore
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/component: controller-eligible
+    app.kubernetes.io/part-of: kafka
+---
+# Source: microservices-app/charts/kafka/templates/svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: tradingcore-kafka
+  namespace: "lab4-environment"
+  labels:
+    app.kubernetes.io/instance: tradingcore
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 4.0.0
+    helm.sh/chart: kafka-32.4.3
+    app.kubernetes.io/component: kafka
+spec:
+  type: ClusterIP
+  sessionAffinity: None
+  ports:
+    - name: tcp-client
+      port: 9092
+      protocol: TCP
+      targetPort: client
+      nodePort: null
+  selector:
+    app.kubernetes.io/instance: tradingcore
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/part-of: kafka
+---
+# Source: microservices-app/templates/infrastructure.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: schema-registry
+spec:
+  selector: {app: schema-registry, app.kubernetes.io/instance: "tradingcore"}
+  ports: [{port: 8081}]
+---
+# Source: microservices-app/templates/infrastructure.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  selector: {app: redis, app.kubernetes.io/instance: "tradingcore"}
+  ports: [{port: 6379}]
+---
+# Source: microservices-app/templates/postgres.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector: {app: postgres, app.kubernetes.io/instance: "tradingcore"}
+  ports: [{port: 5432}]
+---
+# Source: microservices-app/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+spec:
+  selector:
+    app: "api-gateway"
+    app.kubernetes.io/instance: "tradingcore"
+  ports: [{name: http, port: 8080, targetPort: http}]
+---
+# Source: microservices-app/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-service
+spec:
+  selector:
+    app: "order-service"
+    app.kubernetes.io/instance: "tradingcore"
+  ports: [{name: http, port: 8080, targetPort: http}]
+---
+# Source: microservices-app/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-service
+spec:
+  selector:
+    app: "payment-service"
+    app.kubernetes.io/instance: "tradingcore"
+  ports: [{name: http, port: 8080, targetPort: http}]
+---
+# Source: microservices-app/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  labels:
+    app: "api-gateway"
+    app.kubernetes.io/instance: "tradingcore"
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels:
+      app: "api-gateway"
+      app.kubernetes.io/instance: "tradingcore"
+  template:
+    metadata:
+      labels:
+        app: "api-gateway"
+        app.kubernetes.io/instance: "tradingcore"
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext: {runAsNonRoot: true, runAsUser: 1001, runAsGroup: 1001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: app
+          image: "k3d-tradingcore-registry:5054/tradingcore-gateway:lr4"
+          imagePullPolicy: IfNotPresent
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          ports: [{name: http, containerPort: 8080}]
+          envFrom:
+            - configMapRef: {name: tradingcore-runtime}
+          resources:
+            limits:
+              cpu: 750m
+              memory: 384Mi
+            requests:
+              cpu: 100m
+              memory: 192Mi
+          startupProbe:
+            httpGet: {path: "/openapi.yaml", port: http}
+            periodSeconds: 2
+            failureThreshold: 60
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet: {path: "/openapi.yaml", port: http}
+            periodSeconds: 3
+            failureThreshold: 2
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket: {port: http}
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 2
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh","-c","sleep 5"]
+---
+# Source: microservices-app/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  labels:
+    app: "order-service"
+    app.kubernetes.io/instance: "tradingcore"
+spec:
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels:
+      app: "order-service"
+      app.kubernetes.io/instance: "tradingcore"
+  template:
+    metadata:
+      labels:
+        app: "order-service"
+        app.kubernetes.io/instance: "tradingcore"
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext: {runAsNonRoot: true, runAsUser: 1001, runAsGroup: 1001, seccompProfile: {type: RuntimeDefault}}
+      initContainers:
+        - name: wait-for-infrastructure
+          image: "k3d-tradingcore-registry:5054/tradingcore-events:lr4"
+          envFrom:
+            - configMapRef: {name: tradingcore-runtime}
+          env:
+            - name: PGHOST
+              value: postgres
+            - name: PGUSER
+              value: "trading"
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: tradingcore-db, key: password}}
+            - name: PGDATABASE
+              value: "trading_orders"
+          command: ["python","-c"]
+          args:
+            - |
+              import os
+              import psycopg
+              from urllib.request import urlopen
+              for topic in ('orders.created','reservations.completed'):
+                  with urlopen(os.environ['SCHEMA_REGISTRY_URL'] + '/subjects/' + topic + '-value/versions/latest', timeout=5):
+                      pass
+              with psycopg.connect(connect_timeout=3) as db:
+                  db.execute('SELECT 1')
+      containers:
+        - name: app
+          image: "k3d-tradingcore-registry:5054/tradingcore-events:lr4"
+          imagePullPolicy: IfNotPresent
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          ports: [{name: http, containerPort: 8080}]
+          envFrom:
+            - configMapRef: {name: tradingcore-runtime}
+          env:
+            - name: SERVICE_ROLE
+              value: "orders"
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: tradingcore-db, key: password}}
+            - name: DATABASE_URL
+              value: "postgresql://trading:$(DB_PASSWORD)@postgres/trading_orders"
+          resources:
+            limits:
+              cpu: 500m
+              memory: 256Mi
+            requests:
+              cpu: 25m
+              memory: 96Mi
+          startupProbe:
+            httpGet: {path: "/health", port: http}
+            periodSeconds: 2
+            failureThreshold: 60
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet: {path: "/health", port: http}
+            periodSeconds: 3
+            failureThreshold: 2
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket: {port: http}
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 2
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh","-c","sleep 5"]
+---
+# Source: microservices-app/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  labels:
+    app: "payment-service"
+    app.kubernetes.io/instance: "tradingcore"
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels:
+      app: "payment-service"
+      app.kubernetes.io/instance: "tradingcore"
+  template:
+    metadata:
+      labels:
+        app: "payment-service"
+        app.kubernetes.io/instance: "tradingcore"
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext: {runAsNonRoot: true, runAsUser: 1001, runAsGroup: 1001, seccompProfile: {type: RuntimeDefault}}
+      initContainers:
+        - name: wait-for-infrastructure
+          image: "k3d-tradingcore-registry:5054/tradingcore-events:lr4"
+          envFrom:
+            - configMapRef: {name: tradingcore-runtime}
+          env:
+            - name: PGHOST
+              value: postgres
+            - name: PGUSER
+              value: "trading"
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: tradingcore-db, key: password}}
+            - name: PGDATABASE
+              value: "trading_payments"
+          command: ["python","-c"]
+          args:
+            - |
+              import os
+              import psycopg
+              from urllib.request import urlopen
+              for topic in ('orders.created','reservations.completed'):
+                  with urlopen(os.environ['SCHEMA_REGISTRY_URL'] + '/subjects/' + topic + '-value/versions/latest', timeout=5):
+                      pass
+              with psycopg.connect(connect_timeout=3) as db:
+                  db.execute('SELECT 1')
+      containers:
+        - name: app
+          image: "k3d-tradingcore-registry:5054/tradingcore-events:lr4"
+          imagePullPolicy: IfNotPresent
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          ports: [{name: http, containerPort: 8080}]
+          envFrom:
+            - configMapRef: {name: tradingcore-runtime}
+          env:
+            - name: SERVICE_ROLE
+              value: "payments"
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: tradingcore-db, key: password}}
+            - name: DATABASE_URL
+              value: "postgresql://trading:$(DB_PASSWORD)@postgres/trading_payments"
+          resources:
+            limits:
+              cpu: 500m
+              memory: 256Mi
+            requests:
+              cpu: 25m
+              memory: 96Mi
+          startupProbe:
+            httpGet: {path: "/health", port: http}
+            periodSeconds: 2
+            failureThreshold: 60
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet: {path: "/health", port: http}
+            periodSeconds: 3
+            failureThreshold: 2
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket: {port: http}
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 2
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh","-c","sleep 5"]
+---
+# Source: microservices-app/templates/infrastructure.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: schema-registry
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: schema-registry, app.kubernetes.io/instance: "tradingcore"}
+  template:
+    metadata:
+      labels: {app: schema-registry, app.kubernetes.io/instance: "tradingcore"}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: registry
+          image: "confluentinc/cp-schema-registry:7.7.1"
+          env:
+            - {name: SCHEMA_REGISTRY_HOST_NAME, value: schema-registry}
+            - {name: SCHEMA_REGISTRY_LISTENERS, value: "http://0.0.0.0:8081"}
+            - {name: SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS, value: "tradingcore-kafka:9092"}
+            - {name: SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR, value: "3"}
+            - {name: SCHEMA_REGISTRY_HEAP_OPTS, value: "-Xms128m -Xmx384m"}
+          ports: [{containerPort: 8081}]
+          readinessProbe:
+            httpGet: {path: /subjects, port: 8081}
+            periodSeconds: 4
+            timeoutSeconds: 3
+          resources:
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {memory: 768Mi}
+---
+# Source: microservices-app/templates/infrastructure.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: redis, app.kubernetes.io/instance: "tradingcore"}
+  template:
+    metadata:
+      labels: {app: redis, app.kubernetes.io/instance: "tradingcore"}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: redis
+          image: "redis:7.4-alpine"
+          ports: [{containerPort: 6379}]
+          readinessProbe:
+            exec: {command: ["redis-cli","ping"]}
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+# Source: microservices-app/templates/postgres.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  strategy: {type: Recreate}
+  replicas: 1
+  selector:
+    matchLabels: {app: postgres, app.kubernetes.io/instance: "tradingcore"}
+  template:
+    metadata:
+      labels: {app: postgres, app.kubernetes.io/instance: "tradingcore"}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: "postgres:16-alpine"
+          env:
+            - {name: POSTGRES_USER, value: "trading"}
+            - {name: POSTGRES_DB, value: "trading"}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: tradingcore-db, key: password}}
+          ports: [{containerPort: 5432}]
+          readinessProbe:
+            exec:
+              command: ["sh","-c","pg_isready -h 127.0.0.1 -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+            - {name: init, mountPath: /docker-entrypoint-initdb.d/10-databases.sql, subPath: init.sql}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: tradingcore-postgres}
+        - name: init
+          configMap: {name: tradingcore-init}
+---
+# Source: microservices-app/templates/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: order-service
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: order-service
+  minReplicas: 2
+  maxReplicas: 5
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 90
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 60}
+---
+# Source: microservices-app/charts/kafka/templates/controller-eligible/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: tradingcore-kafka-controller
+  namespace: "lab4-environment"
+  labels:
+    app.kubernetes.io/instance: tradingcore
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 4.0.0
+    helm.sh/chart: kafka-32.4.3
+    app.kubernetes.io/component: controller-eligible
+    app.kubernetes.io/part-of: kafka
+spec:
+  podManagementPolicy: Parallel
+  replicas: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: tradingcore
+      app.kubernetes.io/name: kafka
+      app.kubernetes.io/component: controller-eligible
+      app.kubernetes.io/part-of: kafka
+  serviceName: tradingcore-kafka-controller-headless
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: tradingcore
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: kafka
+        app.kubernetes.io/version: 4.0.0
+        helm.sh/chart: kafka-32.4.3
+        app.kubernetes.io/component: controller-eligible
+        app.kubernetes.io/part-of: kafka
+      annotations:
+        checksum/configuration: ad6d2d7a975821cbed39570cda3819c55fb04c01aa15bbffa7e4ad03631dc354
+        checksum/secret: bf201b5df3b606279ebf66ee8c197025a9b0d976121f9be75b6d4526273e05fc
+    spec:
+
+      automountServiceAccountToken: false
+      hostNetwork: false
+      hostIPC: false
+      affinity:
+        podAffinity:
+
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/instance: tradingcore
+                    app.kubernetes.io/name: kafka
+                    app.kubernetes.io/component: controller-eligible
+                topologyKey: kubernetes.io/hostname
+              weight: 1
+        nodeAffinity:
+
+      securityContext:
+        fsGroup: 1001
+        fsGroupChangePolicy: Always
+        seccompProfile:
+          type: RuntimeDefault
+        supplementalGroups: []
+        sysctls: []
+      serviceAccountName: tradingcore-kafka
+      enableServiceLinks: true
+      initContainers:
+
+        - name: prepare-config
+          image: docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              add: []
+              drop:
+              - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+            seLinuxOptions: {}
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            limits:
+              cpu: 150m
+              ephemeral-storage: 2Gi
+              memory: 192Mi
+            requests:
+              cpu: 100m
+              ephemeral-storage: 50Mi
+              memory: 128Mi
+          command:
+            - /bin/bash
+          args:
+            - -ec
+            - |
+              . /opt/bitnami/scripts/libkafka.sh
+
+              cp /configmaps/server.properties $KAFKA_CONF_FILE
+
+              # Get pod ID and role, last and second last fields in the pod name respectively
+              POD_ID="${MY_POD_NAME##*-}"
+              POD_ROLE="${MY_POD_NAME%-*}"; POD_ROLE="${POD_ROLE##*-}"
+
+              # Configure node.id
+              ID=$((POD_ID + KAFKA_MIN_ID))
+              [[ -f "/bitnami/kafka/data/meta.properties" ]] && ID="$(grep "node.id" /bitnami/kafka/data/meta.properties | awk -F '=' '{print $2}')"
+              kafka_server_conf_set "node.id" "$ID"
+              # Configure initial controllers
+              if [[ "controller" =~ "$POD_ROLE" ]]; then
+                  INITIAL_CONTROLLERS=()
+                  for ((i = 0; i < 3; i++)); do
+                      var="KAFKA_CONTROLLER_${i}_DIR_ID"; DIR_ID="${!var}"
+                      [[ $i -eq $POD_ID ]] && [[ -f "/bitnami/kafka/data/meta.properties" ]] && DIR_ID="$(grep "directory.id" /bitnami/kafka/data/meta.properties | awk -F '=' '{print $2}')"
+                      INITIAL_CONTROLLERS+=("${i}@${KAFKA_FULLNAME}-${POD_ROLE}-${i}.${KAFKA_CONTROLLER_SVC_NAME}.${MY_POD_NAMESPACE}.svc.${CLUSTER_DOMAIN}:${KAFKA_CONTROLLER_PORT}:${DIR_ID}")
+                  done
+                  echo "${INITIAL_CONTROLLERS[*]}" | awk -v OFS=',' '{$1=$1}1' > /shared/initial-controllers.txt
+              fi
+              replace_in_file "$KAFKA_CONF_FILE" "advertised-address-placeholder" "${MY_POD_NAME}.${KAFKA_FULLNAME}-${POD_ROLE}-headless.${MY_POD_NAMESPACE}.svc.${CLUSTER_DOMAIN}"
+              if [[ -f /secret-config/server-secret.properties ]]; then
+                  cat /secret-config/server-secret.properties >> $KAFKA_CONF_FILE
+              fi
+
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: MY_POD_NAME
+              valueFrom:
+                fieldRef:
+                    fieldPath: metadata.name
+            - name: MY_POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: KAFKA_FULLNAME
+              value: "tradingcore-kafka"
+            - name: CLUSTER_DOMAIN
+              value: "cluster.local"
+            - name: KAFKA_VOLUME_DIR
+              value: "/bitnami/kafka"
+            - name: KAFKA_CONF_FILE
+              value: /config/server.properties
+            - name: KAFKA_MIN_ID
+              value: "0"
+            - name: KAFKA_CONTROLLER_SVC_NAME
+              value: tradingcore-kafka-controller-headless
+            - name: KAFKA_CONTROLLER_PORT
+              value: "9093"
+            - name: KAFKA_CONTROLLER_0_DIR_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tradingcore-kafka-kraft
+                  key: controller-0-id
+            - name: KAFKA_CONTROLLER_1_DIR_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tradingcore-kafka-kraft
+                  key: controller-1-id
+            - name: KAFKA_CONTROLLER_2_DIR_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tradingcore-kafka-kraft
+                  key: controller-2-id
+          volumeMounts:
+            - name: data
+              mountPath: /bitnami/kafka
+            - name: kafka-config
+              mountPath: /config
+            - name: kafka-configmaps
+              mountPath: /configmaps
+            - name: kafka-secret-config
+              mountPath: /secret-config
+            - name: tmp
+              mountPath: /tmp
+            - name: init-shared
+              mountPath: /shared
+      containers:
+        - name: kafka
+          image: docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10
+          imagePullPolicy: "IfNotPresent"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+            seLinuxOptions: {}
+          env:
+            - name: KAFKA_HEAP_OPTS
+              value: "-Xms256m -Xmx384m"
+            - name: KAFKA_CFG_PROCESS_ROLES
+              value: "controller,broker"
+            - name: KAFKA_INITIAL_CONTROLLERS_FILE
+              value: /shared/initial-controllers.txt
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: KAFKA_KRAFT_CLUSTER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tradingcore-kafka-kraft
+                  key: cluster-id
+          ports:
+            - name: controller
+              containerPort: 9093
+            - name: client
+              containerPort: 9092
+            - name: interbroker
+              containerPort: 9094
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - pgrep
+                - -f
+                - kafka
+          readinessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            tcpSocket:
+              port: "controller"
+          resources:
+            limits:
+              memory: 850Mi
+            requests:
+              cpu: 100m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /bitnami/kafka
+            - name: logs
+              mountPath: /opt/bitnami/kafka/logs
+            - name: kafka-config
+              mountPath: /opt/bitnami/kafka/config/server.properties
+              subPath: server.properties
+            - name: tmp
+              mountPath: /tmp
+            - name: init-shared
+              mountPath: /shared
+      volumes:
+        - name: kafka-configmaps
+          configMap:
+            name: tradingcore-kafka-controller-configuration
+        - name: kafka-secret-config
+          emptyDir: {}
+        - name: kafka-config
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: init-shared
+          emptyDir: {}
+        - name: logs
+          emptyDir: {}
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "1Gi"
+---
+# Source: microservices-app/templates/bootstrap.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: tradingcore-bootstrap-1
+  labels: {app: tradingcore-bootstrap, app.kubernetes.io/instance: "tradingcore"}
+spec:
+  activeDeadlineSeconds: 600
+  backoffLimit: 4
+  ttlSecondsAfterFinished: 900
+  template:
+    metadata:
+      labels: {app: tradingcore-bootstrap, app.kubernetes.io/instance: "tradingcore"}
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      initContainers:
+        - name: topics
+          image: "confluentinc/cp-kafka:7.7.1"
+          envFrom:
+            - configMapRef: {name: tradingcore-runtime}
+          command: ["/bin/bash", "/config/topics.sh"]
+          volumeMounts:
+            - {name: config, mountPath: /config}
+      containers:
+        - name: schemas
+          image: "k3d-tradingcore-registry:5054/tradingcore-events:lr4"
+          envFrom:
+            - configMapRef: {name: tradingcore-runtime}
+          command: ["python", "-c"]
+          args:
+            - |
+              import json, os, time
+              from pathlib import Path
+              from urllib.request import Request, urlopen
+
+              base = os.environ["SCHEMA_REGISTRY_URL"]
+              def call(path, method, payload):
+                  request = Request(base + path, method=method, data=json.dumps(payload).encode(),
+                                    headers={"Content-Type": "application/vnd.schemaregistry.v1+json"})
+                  with urlopen(request, timeout=8) as response:
+                      return json.load(response)
+
+              for topic, schema in (("orders.created", "OrderCreatedEvent"),
+                                    ("reservations.completed", "ReservationCompletedEvent")):
+                  subject = topic + "-value"
+                  for attempt in range(25):
+                      try:
+                          call("/config/" + subject, "PUT", {"compatibility": "BACKWARD"})
+                          result = call(f"/subjects/{subject}/versions", "POST",
+                                        {"schema": Path(f"/app/schema/{schema}.avsc").read_text(), "schemaType": "AVRO"})
+                          print(subject, result, flush=True)
+                          break
+                      except (OSError, TimeoutError) as error:
+                          if attempt == 24:
+                              raise
+                          print(error, flush=True)
+                          time.sleep(3)
+      volumes:
+        - name: config
+          configMap: {name: tradingcore-init}
+---
+# Source: microservices-app/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tradingcore
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: "api.local"
+      http:
+        paths:
+          - path: /api/orders
+            pathType: Prefix
+            backend:
+              service:
+                name: order-service
+                port: {number: 8080}
+          - path: /api/accounts
+            pathType: Prefix
+            backend:
+              service:
+                name: payment-service
+                port: {number: 8080}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api-gateway
+                port: {number: 8080}

@@ -1,0 +1,47 @@
+name: LR4 Kubernetes
+on:
+  push:
+    branches: [lr4]
+    paths-ignore:
+      - 'evidence/**'
+      - '**.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lr4-kubernetes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  kubernetes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned k3d
+        run: |
+          curl --retry 3 -fsSL -o "$RUNNER_TEMP/k3d" https://github.com/k3d-io/k3d/releases/download/v5.8.3/k3d-linux-amd64
+          chmod +x "$RUNNER_TEMP/k3d"
+          printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          helm version --short
+          kubectl version --client
+      - name: Deploy and check the event flow
+        run: |
+          set -o pipefail
+          mkdir -p results
+          make deploy 2>&1 | tee results/deploy.txt
+      - name: HPA under load
+        run: bash scripts/profile-lr4.sh hpa results
+      - name: Delete an Orders pod under load
+        run: bash scripts/profile-lr4.sh availability results
+      - name: Collect diagnostics
+        if: always()
+        run: |
+          mkdir -p results
+          kubectl --context k3d-tradingcore-lr4 -n lab4-environment get all,pdb,ingress -o wide > results/resources.txt || true
+          kubectl --context k3d-tradingcore-lr4 -n lab4-environment get events --sort-by=.lastTimestamp > results/events.txt || true
+          make logs > results/payment.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lr4-kubernetes-results
+          path: results/
