@@ -1,0 +1,144 @@
+LAST SEEN   TYPE      REASON                         OBJECT                                                      MESSAGE
+12m         Normal    Scheduled                      pod/order-service-779cc69b9-2tjtr                           Successfully assigned lab4-environment/order-service-779cc69b9-2tjtr to k3d-tradingcore-lr4-server-0
+12m         Normal    Scheduled                      pod/schema-registry-5dcb44848d-l6vxr                        Successfully assigned lab4-environment/schema-registry-5dcb44848d-l6vxr to k3d-tradingcore-lr4-server-0
+12m         Normal    Scheduled                      pod/redis-768f8849f8-6r9mn                                  Successfully assigned lab4-environment/redis-768f8849f8-6r9mn to k3d-tradingcore-lr4-server-0
+12m         Normal    Scheduled                      pod/api-gateway-6f9c9fb759-75875                            Successfully assigned lab4-environment/api-gateway-6f9c9fb759-75875 to k3d-tradingcore-lr4-server-0
+12m         Normal    Scheduled                      pod/tradingcore-bootstrap-1-n8wjh                           Successfully assigned lab4-environment/tradingcore-bootstrap-1-n8wjh to k3d-tradingcore-lr4-server-0
+11m         Normal    Scheduled                      pod/postgres-66c8f9fdc4-h45x5                               Successfully assigned lab4-environment/postgres-66c8f9fdc4-h45x5 to k3d-tradingcore-lr4-server-0
+12m         Normal    Scheduled                      pod/api-gateway-6f9c9fb759-kpwxz                            Successfully assigned lab4-environment/api-gateway-6f9c9fb759-kpwxz to k3d-tradingcore-lr4-server-0
+11m         Normal    Scheduled                      pod/tradingcore-kafka-controller-0                          Successfully assigned lab4-environment/tradingcore-kafka-controller-0 to k3d-tradingcore-lr4-server-0
+12m         Normal    Scheduled                      pod/payment-service-569c695f65-k55hf                        Successfully assigned lab4-environment/payment-service-569c695f65-k55hf to k3d-tradingcore-lr4-server-0
+11m         Normal    Scheduled                      pod/tradingcore-kafka-controller-1                          Successfully assigned lab4-environment/tradingcore-kafka-controller-1 to k3d-tradingcore-lr4-server-0
+11m         Normal    Scheduled                      pod/tradingcore-kafka-controller-2                          Successfully assigned lab4-environment/tradingcore-kafka-controller-2 to k3d-tradingcore-lr4-server-0
+12m         Normal    Scheduled                      pod/payment-service-569c695f65-8fljn                        Successfully assigned lab4-environment/payment-service-569c695f65-8fljn to k3d-tradingcore-lr4-server-0
+11m         Normal    Scheduled                      pod/order-service-779cc69b9-575jv                           Successfully assigned lab4-environment/order-service-779cc69b9-575jv to k3d-tradingcore-lr4-server-0
+12m         Normal    SuccessfulCreate               job/tradingcore-bootstrap-1                                 Created pod: tradingcore-bootstrap-1-n8wjh
+12m         Normal    Pulling                        pod/payment-service-569c695f65-8fljn                        Pulling image "k3d-tradingcore-registry:5054/tradingcore-events:e1daec7-1796401802"
+12m         Normal    ScalingReplicaSet              deployment/api-gateway                                      Scaled up replica set api-gateway-6f9c9fb759 from 0 to 2
+12m         Normal    WaitForFirstConsumer           persistentvolumeclaim/data-tradingcore-kafka-controller-0   waiting for first consumer to be created before binding
+12m         Normal    ExternalProvisioning           persistentvolumeclaim/data-tradingcore-kafka-controller-0   Waiting for a volume to be created either by the external provisioner 'rancher.io/local-path' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+12m         Normal    Provisioning                   persistentvolumeclaim/data-tradingcore-kafka-controller-0   External provisioner is provisioning volume for claim "lab4-environment/data-tradingcore-kafka-controller-0"
+12m         Normal    ScalingReplicaSet              deployment/redis                                            Scaled up replica set redis-768f8849f8 from 0 to 1
+12m         Normal    WaitForFirstConsumer           persistentvolumeclaim/data-tradingcore-kafka-controller-1   waiting for first consumer to be created before binding
+12m         Normal    SuccessfulCreate               replicaset/redis-768f8849f8                                 Created pod: redis-768f8849f8-6r9mn
+12m         Normal    Provisioning                   persistentvolumeclaim/data-tradingcore-kafka-controller-1   External provisioner is provisioning volume for claim "lab4-environment/data-tradingcore-kafka-controller-1"
+12m         Normal    ScalingReplicaSet              deployment/postgres                                         Scaled up replica set postgres-66c8f9fdc4 from 0 to 1
+12m         Normal    WaitForFirstConsumer           persistentvolumeclaim/data-tradingcore-kafka-controller-2   waiting for first consumer to be created before binding
+12m         Normal    ExternalProvisioning           persistentvolumeclaim/data-tradingcore-kafka-controller-2   Waiting for a volume to be created either by the external provisioner 'rancher.io/local-path' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+12m         Normal    SuccessfulCreate               replicaset/postgres-66c8f9fdc4                              Created pod: postgres-66c8f9fdc4-h45x5
+12m         Normal    SuccessfulCreate               replicaset/schema-registry-5dcb44848d                       Created pod: schema-registry-5dcb44848d-l6vxr
+12m         Normal    SuccessfulCreate               replicaset/api-gateway-6f9c9fb759                           Created pod: api-gateway-6f9c9fb759-kpwxz
+12m         Normal    Pulling                        pod/order-service-779cc69b9-2tjtr                           Pulling image "k3d-tradingcore-registry:5054/tradingcore-events:e1daec7-1796401802"
+12m         Normal    ScalingReplicaSet              deployment/schema-registry                                  Scaled up replica set schema-registry-5dcb44848d from 0 to 1
+12m         Normal    ExternalProvisioning           persistentvolumeclaim/tradingcore-postgres                  Waiting for a volume to be created either by the external provisioner 'rancher.io/local-path' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+12m         Normal    WaitForFirstConsumer           persistentvolumeclaim/tradingcore-postgres                  waiting for first consumer to be created before binding
+12m         Normal    SuccessfulCreate               statefulset/tradingcore-kafka-controller                    create Pod tradingcore-kafka-controller-2 in StatefulSet tradingcore-kafka-controller successful
+12m         Normal    SuccessfulCreate               statefulset/tradingcore-kafka-controller                    create Pod tradingcore-kafka-controller-1 in StatefulSet tradingcore-kafka-controller successful
+12m         Normal    SuccessfulCreate               replicaset/api-gateway-6f9c9fb759                           Created pod: api-gateway-6f9c9fb759-75875
+12m         Normal    SuccessfulCreate               statefulset/tradingcore-kafka-controller                    create Claim data-tradingcore-kafka-controller-2 Pod tradingcore-kafka-controller-2 in StatefulSet tradingcore-kafka-controller success
+12m         Normal    SuccessfulCreate               statefulset/tradingcore-kafka-controller                    create Claim data-tradingcore-kafka-controller-1 Pod tradingcore-kafka-controller-1 in StatefulSet tradingcore-kafka-controller success
+12m         Normal    SuccessfulCreate               statefulset/tradingcore-kafka-controller                    create Pod tradingcore-kafka-controller-0 in StatefulSet tradingcore-kafka-controller successful
+12m         Normal    SuccessfulCreate               statefulset/tradingcore-kafka-controller                    create Claim data-tradingcore-kafka-controller-0 Pod tradingcore-kafka-controller-0 in StatefulSet tradingcore-kafka-controller success
+12m         Normal    SuccessfulCreate               replicaset/order-service-779cc69b9                          Created pod: order-service-779cc69b9-2tjtr
+12m         Normal    ScalingReplicaSet              deployment/payment-service                                  Scaled up replica set payment-service-569c695f65 from 0 to 2
+12m         Normal    NoPods                         poddisruptionbudget/order-service                           No matching pods found
+12m         Normal    ScalingReplicaSet              deployment/order-service                                    Scaled up replica set order-service-779cc69b9 from 0 to 1
+12m         Normal    NoPods                         poddisruptionbudget/payment-service                         No matching pods found
+12m         Normal    SuccessfulCreate               replicaset/payment-service-569c695f65                       Created pod: payment-service-569c695f65-8fljn
+12m         Normal    NoPods                         poddisruptionbudget/tradingcore-kafka-controller            No matching pods found
+12m         Normal    SuccessfulCreate               replicaset/payment-service-569c695f65                       Created pod: payment-service-569c695f65-k55hf
+12m         Normal    Provisioning                   persistentvolumeclaim/tradingcore-postgres                  External provisioner is provisioning volume for claim "lab4-environment/tradingcore-postgres"
+12m         Normal    NoPods                         poddisruptionbudget/api-gateway                             No matching pods found
+12m         Normal    Pulling                        pod/schema-registry-5dcb44848d-l6vxr                        Pulling image "confluentinc/cp-schema-registry:7.7.1"
+12m         Normal    NoPods                         poddisruptionbudget/tradingcore-kafka-broker                No matching pods found
+12m         Normal    Pulling                        pod/payment-service-569c695f65-k55hf                        Pulling image "k3d-tradingcore-registry:5054/tradingcore-events:e1daec7-1796401802"
+11m         Normal    Pulling                        pod/api-gateway-6f9c9fb759-75875                            Pulling image "k3d-tradingcore-registry:5054/tradingcore-gateway:e1daec7-1796401802"
+11m         Normal    Pulling                        pod/api-gateway-6f9c9fb759-kpwxz                            Pulling image "k3d-tradingcore-registry:5054/tradingcore-gateway:e1daec7-1796401802"
+11m         Normal    Pulling                        pod/tradingcore-bootstrap-1-n8wjh                           Pulling image "confluentinc/cp-kafka:7.7.1"
+11m         Normal    Pulling                        pod/redis-768f8849f8-6r9mn                                  Pulling image "redis:7.4-alpine"
+11m         Normal    Provisioning                   persistentvolumeclaim/data-tradingcore-kafka-controller-2   External provisioner is provisioning volume for claim "lab4-environment/data-tradingcore-kafka-controller-2"
+11m         Normal    Created                        pod/api-gateway-6f9c9fb759-75875                            Created container: app
+11m         Normal    Pulled                         pod/api-gateway-6f9c9fb759-kpwxz                            Successfully pulled image "k3d-tradingcore-registry:5054/tradingcore-gateway:e1daec7-1796401802" in 4.363s (4.364s including waiting). Image size: 113229088 bytes.
+11m         Normal    Started                        pod/redis-768f8849f8-6r9mn                                  Started container redis
+11m         Normal    Created                        pod/redis-768f8849f8-6r9mn                                  Created container: redis
+11m         Normal    Pulled                         pod/redis-768f8849f8-6r9mn                                  Successfully pulled image "redis:7.4-alpine" in 4.429s (4.429s including waiting). Image size: 16432706 bytes.
+11m         Normal    Created                        pod/api-gateway-6f9c9fb759-kpwxz                            Created container: app
+11m         Normal    Pulled                         pod/api-gateway-6f9c9fb759-75875                            Successfully pulled image "k3d-tradingcore-registry:5054/tradingcore-gateway:e1daec7-1796401802" in 4.423s (4.423s including waiting). Image size: 113229088 bytes.
+11m         Normal    Pulled                         pod/payment-service-569c695f65-8fljn                        Successfully pulled image "k3d-tradingcore-registry:5054/tradingcore-events:e1daec7-1796401802" in 5.931s (5.931s including waiting). Image size: 70927768 bytes.
+11m         Normal    Started                        pod/api-gateway-6f9c9fb759-kpwxz                            Started container app
+11m         Normal    Pulled                         pod/payment-service-569c695f65-k55hf                        Successfully pulled image "k3d-tradingcore-registry:5054/tradingcore-events:e1daec7-1796401802" in 5.815s (5.815s including waiting). Image size: 70927768 bytes.
+11m         Normal    Started                        pod/api-gateway-6f9c9fb759-75875                            Started container app
+11m         Normal    Pulled                         pod/order-service-779cc69b9-2tjtr                           Successfully pulled image "k3d-tradingcore-registry:5054/tradingcore-events:e1daec7-1796401802" in 5.844s (5.844s including waiting). Image size: 70927768 bytes.
+11m         Normal    ProvisioningSucceeded          persistentvolumeclaim/tradingcore-postgres                  Successfully provisioned volume pvc-7d54b69f-8962-4f86-9a62-75f870adb2fc
+11m         Normal    ProvisioningSucceeded          persistentvolumeclaim/data-tradingcore-kafka-controller-2   Successfully provisioned volume pvc-aa832e3a-e03f-4d0e-b064-699567addeb4
+11m         Normal    Pulling                        pod/tradingcore-kafka-controller-2                          Pulling image "docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10"
+11m         Normal    ProvisioningSucceeded          persistentvolumeclaim/data-tradingcore-kafka-controller-1   Successfully provisioned volume pvc-4ef8c478-e49d-4940-923f-2a634bb00192
+11m         Normal    ProvisioningSucceeded          persistentvolumeclaim/data-tradingcore-kafka-controller-0   Successfully provisioned volume pvc-59ec13f5-8a2a-4a82-aed6-59cbd923fde5
+11m         Normal    ExternalProvisioning           persistentvolumeclaim/data-tradingcore-kafka-controller-1   Waiting for a volume to be created either by the external provisioner 'rancher.io/local-path' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+11m         Normal    Pulling                        pod/postgres-66c8f9fdc4-h45x5                               Pulling image "postgres:16-alpine"
+11m         Normal    Pulling                        pod/tradingcore-kafka-controller-0                          Pulling image "docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10"
+11m         Normal    Pulling                        pod/tradingcore-kafka-controller-1                          Pulling image "docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10"
+11m         Normal    SuccessfulCreate               replicaset/order-service-779cc69b9                          Created pod: order-service-779cc69b9-575jv
+11m         Normal    ScalingReplicaSet              deployment/order-service                                    Scaled up replica set order-service-779cc69b9 from 1 to 2
+11m         Normal    SuccessfulRescale              horizontalpodautoscaler/order-service                       New size: 2; reason: Current number of replicas below Spec.MinReplicas
+11m         Normal    Started                        pod/postgres-66c8f9fdc4-h45x5                               Started container postgres
+11m         Warning   Unhealthy                      pod/api-gateway-6f9c9fb759-75875                            Startup probe failed: Get "http://10.42.0.13:8080/openapi.yaml": dial tcp 10.42.0.13:8080: connect: connection refused
+11m         Normal    Pulled                         pod/postgres-66c8f9fdc4-h45x5                               Successfully pulled image "postgres:16-alpine" in 8.219s (8.219s including waiting). Image size: 116258586 bytes.
+11m         Normal    Created                        pod/postgres-66c8f9fdc4-h45x5                               Created container: postgres
+11m         Warning   Unhealthy                      pod/postgres-66c8f9fdc4-h45x5                               Readiness probe failed: 127.0.0.1:5432 - no response
+11m         Warning   Unhealthy                      pod/api-gateway-6f9c9fb759-kpwxz                            Startup probe failed: Get "http://10.42.0.15:8080/openapi.yaml": dial tcp 10.42.0.15:8080: connect: connection refused
+11m         Normal    Started                        pod/tradingcore-bootstrap-1-n8wjh                           Started container topics
+11m         Normal    Pulled                         pod/tradingcore-bootstrap-1-n8wjh                           Successfully pulled image "confluentinc/cp-kafka:7.7.1" in 22.856s (22.856s including waiting). Image size: 483613257 bytes.
+11m         Normal    Created                        pod/tradingcore-bootstrap-1-n8wjh                           Created container: topics
+11m         Normal    Started                        pod/tradingcore-kafka-controller-1                          Started container prepare-config
+11m         Normal    Started                        pod/tradingcore-kafka-controller-0                          Started container prepare-config
+11m         Normal    Created                        pod/tradingcore-kafka-controller-0                          Created container: prepare-config
+11m         Normal    Started                        pod/tradingcore-kafka-controller-2                          Started container prepare-config
+11m         Normal    Pulled                         pod/tradingcore-kafka-controller-0                          Successfully pulled image "docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10" in 11.723s (11.723s including waiting). Image size: 239486027 bytes.
+11m         Normal    Created                        pod/tradingcore-kafka-controller-2                          Created container: prepare-config
+11m         Normal    Pulled                         pod/tradingcore-kafka-controller-2                          Successfully pulled image "docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10" in 12.48s (12.48s including waiting). Image size: 239486027 bytes.
+11m         Normal    Pulled                         pod/tradingcore-kafka-controller-1                          Successfully pulled image "docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10" in 11.656s (11.656s including waiting). Image size: 239486027 bytes.
+11m         Normal    Created                        pod/tradingcore-kafka-controller-1                          Created container: prepare-config
+11m         Normal    Created                        pod/tradingcore-kafka-controller-1                          Created container: kafka
+11m         Normal    Pulled                         pod/tradingcore-kafka-controller-1                          Container image "docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10" already present on machine
+11m         Normal    Pulled                         pod/tradingcore-kafka-controller-2                          Container image "docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10" already present on machine
+11m         Normal    Started                        pod/tradingcore-kafka-controller-1                          Started container kafka
+11m         Normal    Started                        pod/tradingcore-kafka-controller-0                          Started container kafka
+11m         Normal    Created                        pod/tradingcore-kafka-controller-0                          Created container: kafka
+11m         Normal    Pulled                         pod/tradingcore-kafka-controller-0                          Container image "docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10" already present on machine
+11m         Normal    Started                        pod/tradingcore-kafka-controller-2                          Started container kafka
+11m         Normal    Created                        pod/tradingcore-kafka-controller-2                          Created container: kafka
+11m         Normal    Pulled                         pod/schema-registry-5dcb44848d-l6vxr                        Successfully pulled image "confluentinc/cp-schema-registry:7.7.1" in 37.512s (37.512s including waiting). Image size: 1821828299 bytes.
+11m         Warning   Unhealthy                      pod/tradingcore-kafka-controller-0                          Readiness probe failed: dial tcp 10.42.0.23:9093: connect: connection refused
+11m         Warning   Unhealthy                      pod/tradingcore-kafka-controller-1                          Readiness probe failed: dial tcp 10.42.0.24:9093: connect: connection refused
+11m         Warning   Unhealthy                      pod/tradingcore-kafka-controller-2                          Readiness probe failed: dial tcp 10.42.0.22:9093: connect: connection refused
+9m44s       Warning   Unhealthy                      pod/schema-registry-5dcb44848d-l6vxr                        Readiness probe failed: Get "http://10.42.0.10:8081/subjects": dial tcp 10.42.0.10:8081: connect: connection refused
+8m45s       Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/order-service                       invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+4m57s       Warning   BackOff                        pod/tradingcore-bootstrap-1-n8wjh                           Back-off restarting failed container schemas in pod tradingcore-bootstrap-1-n8wjh_lab4-environment(b9e119fb-0dd1-4053-b6b4-9bdacc27865d)
+4m45s       Normal    Created                        pod/tradingcore-bootstrap-1-n8wjh                           Created container: schemas
+4m45s       Normal    Started                        pod/tradingcore-bootstrap-1-n8wjh                           Started container schemas
+4m45s       Normal    Pulled                         pod/tradingcore-bootstrap-1-n8wjh                           Container image "k3d-tradingcore-registry:5054/tradingcore-events:e1daec7-1796401802" already present on machine
+4m43s       Normal    SuccessfulDelete               job/tradingcore-bootstrap-1                                 Deleted pod: tradingcore-bootstrap-1-n8wjh
+4m43s       Normal    Killing                        pod/tradingcore-bootstrap-1-n8wjh                           Stopping container schemas
+4m12s       Warning   BackoffLimitExceeded           job/tradingcore-bootstrap-1                                 Job has reached the specified backoff limit
+105s        Warning   BackOff                        pod/order-service-779cc69b9-2tjtr                           Back-off restarting failed container wait-for-infrastructure in pod order-service-779cc69b9-2tjtr_lab4-environment(0d68ba3f-37b3-461f-a6ef-f56cc19dc529)
+103s        Warning   BackOff                        pod/payment-service-569c695f65-8fljn                        Back-off restarting failed container wait-for-infrastructure in pod payment-service-569c695f65-8fljn_lab4-environment(6e4f0b49-65ee-413e-98e1-f79317c08d6e)
+99s         Warning   BackOff                        pod/order-service-779cc69b9-575jv                           Back-off restarting failed container wait-for-infrastructure in pod order-service-779cc69b9-575jv_lab4-environment(990b2b3e-4747-4e62-bb7a-9ad0cf5fe940)
+93s         Warning   BackOff                        pod/payment-service-569c695f65-k55hf                        Back-off restarting failed container wait-for-infrastructure in pod payment-service-569c695f65-k55hf_lab4-environment(0c233d78-e09f-4418-b3d0-eddefeae8841)
+90s         Warning   FailedGetResourceMetric        horizontalpodautoscaler/order-service                       failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+71s         Warning   BackOff                        pod/schema-registry-5dcb44848d-l6vxr                        Back-off restarting failed container registry in pod schema-registry-5dcb44848d-l6vxr_lab4-environment(92347998-0b01-4249-a026-5728430ac3cf)
+63s         Normal    Pulled                         pod/payment-service-569c695f65-8fljn                        Container image "k3d-tradingcore-registry:5054/tradingcore-events:e1daec7-1796401802" already present on machine
+63s         Normal    Created                        pod/payment-service-569c695f65-8fljn                        Created container: wait-for-infrastructure
+63s         Normal    Started                        pod/payment-service-569c695f65-8fljn                        Started container wait-for-infrastructure
+57s         Normal    Pulled                         pod/order-service-779cc69b9-2tjtr                           Container image "k3d-tradingcore-registry:5054/tradingcore-events:e1daec7-1796401802" already present on machine
+57s         Normal    Started                        pod/order-service-779cc69b9-2tjtr                           Started container wait-for-infrastructure
+57s         Normal    Created                        pod/order-service-779cc69b9-2tjtr                           Created container: wait-for-infrastructure
+51s         Normal    Started                        pod/payment-service-569c695f65-k55hf                        Started container wait-for-infrastructure
+51s         Normal    Created                        pod/payment-service-569c695f65-k55hf                        Created container: wait-for-infrastructure
+51s         Normal    Pulled                         pod/payment-service-569c695f65-k55hf                        Container image "k3d-tradingcore-registry:5054/tradingcore-events:e1daec7-1796401802" already present on machine
+49s         Normal    Started                        pod/order-service-779cc69b9-575jv                           Started container wait-for-infrastructure
+49s         Normal    Created                        pod/order-service-779cc69b9-575jv                           Created container: wait-for-infrastructure
+49s         Normal    Pulled                         pod/order-service-779cc69b9-575jv                           Container image "k3d-tradingcore-registry:5054/tradingcore-events:e1daec7-1796401802" already present on machine
+21s         Normal    Pulled                         pod/schema-registry-5dcb44848d-l6vxr                        Container image "confluentinc/cp-schema-registry:7.7.1" already present on machine
+21s         Normal    Started                        pod/schema-registry-5dcb44848d-l6vxr                        Started container registry
+21s         Normal    Created                        pod/schema-registry-5dcb44848d-l6vxr                        Created container: registry

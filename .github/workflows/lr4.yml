@@ -39,7 +39,12 @@ jobs:
           mkdir -p results
           kubectl --context k3d-tradingcore-lr4 -n lab4-environment get all,pdb,ingress -o wide > results/resources.txt || true
           kubectl --context k3d-tradingcore-lr4 -n lab4-environment get events --sort-by=.lastTimestamp > results/events.txt || true
-          make logs > results/payment.txt || true
+          make logs > results/payment.txt 2>&1 || true
+          for pod in $(kubectl --context k3d-tradingcore-lr4 -n lab4-environment get pods -o name); do
+            name=${pod#pod/}
+            kubectl --context k3d-tradingcore-lr4 -n lab4-environment logs "$pod" --all-containers --prefix --tail=100 > "results/$name.txt" 2>&1 || true
+            kubectl --context k3d-tradingcore-lr4 -n lab4-environment logs "$pod" --all-containers --previous --prefix --tail=100 >> "results/$name.txt" 2>&1 || true
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

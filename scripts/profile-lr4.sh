@@ -36,6 +36,11 @@ spec:
         - name: scripts
           configMap: {name: $cm}
 YAML
+for attempt in {1..30}; do
+    [[ -n "$(k get pod -l "job-name=$run" -o name)" ]] && break
+    if (( attempt == 30 )); then echo "k6 pod was not created" >&2; exit 1; fi
+    sleep 2
+done
 k wait pod -l "job-name=$run" --for=condition=Ready --timeout=120s
 min=$(k get hpa order-service -o jsonpath='{.spec.minReplicas}')
 limit=$(k get hpa order-service -o jsonpath='{.spec.metrics[0].resource.target.averageUtilization}')
@@ -47,7 +52,7 @@ above=false
 deleted=false
 begin=$(date +%s)
 while (( $(date +%s) - begin < 340 )); do
-    row=$(k get hpa order-service -o jsonpath='{.status.currentMetrics[0].resource.current.averageUtilization},{.status.currentReplicas},{.status.desiredReplicas}')
+    row=$(k get hpa order-service -o jsonpath='{range .status.currentMetrics[*]}{.resource.current.averageUtilization}{end},{.status.currentReplicas},{.status.desiredReplicas}')
     IFS=, read -r cpu current desired <<< "$row"
     printf '%s,%s,%s,%s,%s\n' "$(date -u +%FT%TZ)" "$cpu" "$limit" "$current" "$desired" | tee -a "$out/$mode-hpa.csv"
     if [[ "$current" =~ ^[0-9]+$ ]] && (( current > peak )); then peak=$current; fi
@@ -72,7 +77,7 @@ if [[ "$mode" == availability ]]; then
 else
     [[ "$above" == true && "$peak" -gt "$min" ]] || { echo "No verified scale-up" >&2; exit 1; }
     for attempt in {1..48}; do
-        row=$(k get hpa order-service -o jsonpath='{.status.currentMetrics[0].resource.current.averageUtilization},{.status.currentReplicas},{.status.desiredReplicas}')
+        row=$(k get hpa order-service -o jsonpath='{range .status.currentMetrics[*]}{.resource.current.averageUtilization}{end},{.status.currentReplicas},{.status.desiredReplicas}')
         IFS=, read -r cpu current desired <<< "$row"
         printf '%s,%s,%s,%s,%s\n' "$(date -u +%FT%TZ)" "$cpu" "$limit" "$current" "$desired" | tee -a "$out/$mode-hpa.csv"
         [[ "$current" == "$min" && "$desired" == "$min" ]] && exit 0

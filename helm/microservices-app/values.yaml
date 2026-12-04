@@ -45,7 +45,7 @@ postgres:
   storage: 2Gi
   ordersDB: trading_orders
   paymentsDB: trading_payments
-registryImage: confluentinc/cp-schema-registry:7.7.1
+registryImage: confluentinc/cp-schema-registry:8.0.0
 adminImage: confluentinc/cp-kafka:7.7.1
 registryPort: 8081
 redisImage: redis:7.4-alpine

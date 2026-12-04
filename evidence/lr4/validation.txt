@@ -13,3 +13,4 @@ kafka	32.4.3 	oci://registry-1.docker.io/bitnamicharts	ok
 dev: selectors, probes, Ingress, Kafka replicas and HPA/PDB gates OK
 prod: selectors, probes, Ingress, Kafka replicas and HPA/PDB gates OK
 Shell, Python and k6 JS syntax OK
+kubeconform 0.7.0, Kubernetes 1.32.0, strict: 58 resources, 58 valid, 0 invalid, 0 errors, 0 skipped.

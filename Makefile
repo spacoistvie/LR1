@@ -18,8 +18,8 @@ logs:
 	bash -c 'source scripts/lr4-env.sh; k logs -l app=payment-service --all-containers=false -c app --prefix --tail=50'
 
 render:
-	helm dependency build helm/microservices-app
-	helm template tradingcore helm/microservices-app -n lab4-environment -f helm/microservices-app/values-prod.yaml
+	@helm dependency build helm/microservices-app >&2
+	@helm template tradingcore helm/microservices-app -n lab4-environment -f helm/microservices-app/values-prod.yaml
 
 lint:
 	helm dependency build helm/microservices-app

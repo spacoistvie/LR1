@@ -157,10 +157,10 @@ metadata:
     helm.sh/chart: kafka-32.4.3
 type: Opaque
 data:
-  cluster-id: "U2pUQm1mZ2dNWU1CYmZBUVZRS1RlNg=="
-  controller-0-id: "TzhCQWdmRktzNGxic0p6T0ZyUjFDWA=="
-  controller-1-id: "cFJmUk1UTlpTc1MxbXJDT0FNNTg2MA=="
-  controller-2-id: "VzNqemwzbWlSTkMwT2p1bE5iazhRaw=="
+  cluster-id: "UVpORmdTWE9GcU5LVnJKVXEyVUthTg=="
+  controller-0-id: "WDI3dmFwNHNkaEJnWDljc1ZoVG03ZQ=="
+  controller-1-id: "MFRHQ3dxVlE5a0FOaEtQd01LR25SSw=="
+  controller-2-id: "eG10bTZjNXlFYkV4NDhwYm9zejVObQ=="
 ---
 # Source: microservices-app/charts/kafka/templates/controller-eligible/configmap.yaml
 apiVersion: v1
@@ -618,7 +618,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: registry
-          image: "confluentinc/cp-schema-registry:7.7.1"
+          image: "confluentinc/cp-schema-registry:8.0.0"
           env:
             - {name: SCHEMA_REGISTRY_HOST_NAME, value: schema-registry}
             - {name: SCHEMA_REGISTRY_LISTENERS, value: "http://0.0.0.0:8081"}
@@ -758,7 +758,7 @@ spec:
         app.kubernetes.io/part-of: kafka
       annotations:
         checksum/configuration: ad6d2d7a975821cbed39570cda3819c55fb04c01aa15bbffa7e4ad03631dc354
-        checksum/secret: bf201b5df3b606279ebf66ee8c197025a9b0d976121f9be75b6d4526273e05fc
+        checksum/secret: 007d31e1f3f6a79aca2eb74a74298a5fff8806357f69ae903d523e32af5ced03
     spec:
 
       automountServiceAccountToken: false
