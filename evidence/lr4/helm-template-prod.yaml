@@ -157,10 +157,10 @@ metadata:
     helm.sh/chart: kafka-32.4.3
 type: Opaque
 data:
-  cluster-id: "UVpORmdTWE9GcU5LVnJKVXEyVUthTg=="
-  controller-0-id: "WDI3dmFwNHNkaEJnWDljc1ZoVG03ZQ=="
-  controller-1-id: "MFRHQ3dxVlE5a0FOaEtQd01LR25SSw=="
-  controller-2-id: "eG10bTZjNXlFYkV4NDhwYm9zejVObQ=="
+  cluster-id: "ZWdEU1lyQlJiSE43bThGUVpPM0FzYQ=="
+  controller-0-id: "cmV1UXJ6a2JKUnV3blNHckJiRlc2Ug=="
+  controller-1-id: "Z3FxczI3NUZXeGVCQWpCZWdYcm95WQ=="
+  controller-2-id: "eFZFZDhWQ0x6YzJaVUl2TWZySW1HSg=="
 ---
 # Source: microservices-app/charts/kafka/templates/controller-eligible/configmap.yaml
 apiVersion: v1
@@ -615,6 +615,7 @@ spec:
     metadata:
       labels: {app: schema-registry, app.kubernetes.io/instance: "tradingcore"}
     spec:
+      enableServiceLinks: false
       automountServiceAccountToken: false
       containers:
         - name: registry
@@ -758,7 +759,7 @@ spec:
         app.kubernetes.io/part-of: kafka
       annotations:
         checksum/configuration: ad6d2d7a975821cbed39570cda3819c55fb04c01aa15bbffa7e4ad03631dc354
-        checksum/secret: 007d31e1f3f6a79aca2eb74a74298a5fff8806357f69ae903d523e32af5ced03
+        checksum/secret: 48107bae45f1ed551d21082dd5a763965952bee9df8f875363324a3a704e21c5
     spec:
 
       automountServiceAccountToken: false
