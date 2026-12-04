@@ -1,6 +1,9 @@
 hpa: {enabled: true, minReplicas: 2, maxReplicas: 5, cpu: 60}
 pdb: {enabled: true, minAvailable: 1}
 apps:
-  order: {replicas: 2}
+  order:
+    replicas: 2
+    resources:
+      requests: {cpu: 200m}
   payment: {replicas: 2}
   gateway: {replicas: 2}
