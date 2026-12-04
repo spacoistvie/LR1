@@ -1,0 +1,2 @@
+Delete one Orders pod during k6 traffic: order-service-669cf6dc45-g8k4t
+pod "order-service-669cf6dc45-g8k4t" deleted from lab4-environment namespace

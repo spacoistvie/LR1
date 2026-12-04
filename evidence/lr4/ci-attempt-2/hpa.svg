@@ -4,7 +4,7 @@
 <text x="35" y="45" style="font-size:28px;font-weight:700">ЛР4. Нагрузка через Ingress и реакция HPA</text>
 <text x="44" y="110">Отчёт k6</text><text x="600" y="110">Использование CPU, % от запроса ресурса</text>
 <rect x="30" y="128" width="540" height="395" rx="6" fill="#edf3fa"/>
-<text x="44" y="158" class="mono">upstream_502_503_504</text><text x="44" y="187" class="mono">valid_responses</text><text x="44" y="216" class="mono">checks_succeeded...................: 100.00% 17849 out of 17849</text><text x="44" y="245" class="mono">upstream_502_503_504....................................................: 0 </text><text x="44" y="274" class="mono">valid_responses.........................................................: 17</text><text x="44" y="303" class="mono">http_req_failed.........................................................: 0.</text><text x="44" y="332" class="mono">http_reqs...............................................................: 17</text><text x="44" y="361" class="mono">dropped_iterations......................................................: 22</text>
+<text x="44" y="158" class="mono">checks_succeeded: 100.00% 17849</text><text x="44" y="197" class="mono">http_reqs: 17849 99.543445/s</text><text x="44" y="236" class="mono">upstream_502_503_504: 0 0/s</text><text x="44" y="275" class="mono">http_req_failed: 0.00% 0</text><text x="44" y="314" class="mono">dropped_iterations: 225 1.25482/s</text>
 <path d="M600 150 V310 H1265 M600 365 V520 H1265" stroke="#a0adbc" fill="none"/>
 <line x1="600" x2="1265" y1="303.80645161290323" y2="303.80645161290323" stroke="#c25223" stroke-dasharray="7 5"/>
 <text x="1180" y="295.80645161290323" class="small">цель 60%</text>

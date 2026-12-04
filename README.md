@@ -48,6 +48,8 @@ make availability
 
 ## Рендеринг и результаты
 
+В итоговом прогоне через GitHub Actions нагрузка увеличила число подов Orders с 2 до 5, после чего HPA вернул его к 2. При удалении одного пода все 2 574 запроса получили HTTP 200. [График и журналы](evidence/lr4/README.md#итоговая-проверка).
+
 ```bash
 make lint
 make render > /tmp/lr4-prod.yaml

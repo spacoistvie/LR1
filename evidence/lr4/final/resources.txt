@@ -1,0 +1,59 @@
+NAME                                   READY   STATUS      RESTARTS   AGE     IP           NODE                           NOMINATED NODE   READINESS GATES
+pod/api-gateway-65dc44659-567nj        1/1     Running     0          9m35s   10.42.0.15   k3d-tradingcore-lr4-server-0   <none>           <none>
+pod/api-gateway-65dc44659-fsb8p        1/1     Running     0          9m35s   10.42.0.11   k3d-tradingcore-lr4-server-0   <none>           <none>
+pod/order-service-669cf6dc45-pkwgg     1/1     Running     0          9m20s   10.42.0.21   k3d-tradingcore-lr4-server-0   <none>           <none>
+pod/order-service-669cf6dc45-r77lp     1/1     Running     0          2m7s    10.42.0.31   k3d-tradingcore-lr4-server-0   <none>           <none>
+pod/payment-service-bfc6cdfdf-8fmcg    1/1     Running     0          9m35s   10.42.0.14   k3d-tradingcore-lr4-server-0   <none>           <none>
+pod/payment-service-bfc6cdfdf-lqz5d    1/1     Running     0          9m35s   10.42.0.10   k3d-tradingcore-lr4-server-0   <none>           <none>
+pod/postgres-66c8f9fdc4-5mff8          1/1     Running     0          9m35s   10.42.0.22   k3d-tradingcore-lr4-server-0   <none>           <none>
+pod/redis-768f8849f8-v2bmr             1/1     Running     0          9m35s   10.42.0.13   k3d-tradingcore-lr4-server-0   <none>           <none>
+pod/schema-registry-7545fcdf47-zzbrx   1/1     Running     0          9m35s   10.42.0.12   k3d-tradingcore-lr4-server-0   <none>           <none>
+pod/tradingcore-bootstrap-1-chttn      0/1     Completed   0          9m35s   10.42.0.17   k3d-tradingcore-lr4-server-0   <none>           <none>
+pod/tradingcore-kafka-controller-0     1/1     Running     0          9m35s   10.42.0.24   k3d-tradingcore-lr4-server-0   <none>           <none>
+pod/tradingcore-kafka-controller-1     1/1     Running     0          9m35s   10.42.0.23   k3d-tradingcore-lr4-server-0   <none>           <none>
+pod/tradingcore-kafka-controller-2     1/1     Running     0          9m35s   10.42.0.25   k3d-tradingcore-lr4-server-0   <none>           <none>
+
+NAME                                            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                      AGE     SELECTOR
+service/api-gateway                             ClusterIP   10.43.133.179   <none>        8080/TCP                     9m35s   app.kubernetes.io/instance=tradingcore,app=api-gateway
+service/order-service                           ClusterIP   10.43.191.63    <none>        8080/TCP                     9m35s   app.kubernetes.io/instance=tradingcore,app=order-service
+service/payment-service                         ClusterIP   10.43.101.87    <none>        8080/TCP                     9m35s   app.kubernetes.io/instance=tradingcore,app=payment-service
+service/postgres                                ClusterIP   10.43.118.130   <none>        5432/TCP                     9m35s   app.kubernetes.io/instance=tradingcore,app=postgres
+service/redis                                   ClusterIP   10.43.102.151   <none>        6379/TCP                     9m35s   app.kubernetes.io/instance=tradingcore,app=redis
+service/schema-registry                         ClusterIP   10.43.53.194    <none>        8081/TCP                     9m35s   app.kubernetes.io/instance=tradingcore,app=schema-registry
+service/tradingcore-kafka                       ClusterIP   10.43.222.132   <none>        9092/TCP                     9m35s   app.kubernetes.io/instance=tradingcore,app.kubernetes.io/name=kafka,app.kubernetes.io/part-of=kafka
+service/tradingcore-kafka-controller-headless   ClusterIP   None            <none>        9094/TCP,9092/TCP,9093/TCP   9m35s   app.kubernetes.io/component=controller-eligible,app.kubernetes.io/instance=tradingcore,app.kubernetes.io/name=kafka,app.kubernetes.io/part-of=kafka
+
+NAME                              READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                                                 SELECTOR
+deployment.apps/api-gateway       2/2     2            2           9m35s   app          k3d-tradingcore-registry:5054/tradingcore-gateway:4006851-1796405581   app=api-gateway,app.kubernetes.io/instance=tradingcore
+deployment.apps/order-service     2/2     2            2           9m35s   app          k3d-tradingcore-registry:5054/tradingcore-events:4006851-1796405581    app=order-service,app.kubernetes.io/instance=tradingcore
+deployment.apps/payment-service   2/2     2            2           9m35s   app          k3d-tradingcore-registry:5054/tradingcore-events:4006851-1796405581    app=payment-service,app.kubernetes.io/instance=tradingcore
+deployment.apps/postgres          1/1     1            1           9m35s   postgres     postgres:16-alpine                                                     app=postgres,app.kubernetes.io/instance=tradingcore
+deployment.apps/redis             1/1     1            1           9m35s   redis        redis:7.4-alpine                                                       app=redis,app.kubernetes.io/instance=tradingcore
+deployment.apps/schema-registry   1/1     1            1           9m35s   registry     confluentinc/cp-schema-registry:8.0.0                                  app=schema-registry,app.kubernetes.io/instance=tradingcore
+
+NAME                                         DESIRED   CURRENT   READY   AGE     CONTAINERS   IMAGES                                                                 SELECTOR
+replicaset.apps/api-gateway-65dc44659        2         2         2       9m35s   app          k3d-tradingcore-registry:5054/tradingcore-gateway:4006851-1796405581   app=api-gateway,app.kubernetes.io/instance=tradingcore,pod-template-hash=65dc44659
+replicaset.apps/order-service-669cf6dc45     2         2         2       9m35s   app          k3d-tradingcore-registry:5054/tradingcore-events:4006851-1796405581    app=order-service,app.kubernetes.io/instance=tradingcore,pod-template-hash=669cf6dc45
+replicaset.apps/payment-service-bfc6cdfdf    2         2         2       9m35s   app          k3d-tradingcore-registry:5054/tradingcore-events:4006851-1796405581    app=payment-service,app.kubernetes.io/instance=tradingcore,pod-template-hash=bfc6cdfdf
+replicaset.apps/postgres-66c8f9fdc4          1         1         1       9m35s   postgres     postgres:16-alpine                                                     app=postgres,app.kubernetes.io/instance=tradingcore,pod-template-hash=66c8f9fdc4
+replicaset.apps/redis-768f8849f8             1         1         1       9m35s   redis        redis:7.4-alpine                                                       app=redis,app.kubernetes.io/instance=tradingcore,pod-template-hash=768f8849f8
+replicaset.apps/schema-registry-7545fcdf47   1         1         1       9m35s   registry     confluentinc/cp-schema-registry:8.0.0                                  app=schema-registry,app.kubernetes.io/instance=tradingcore,pod-template-hash=7545fcdf47
+
+NAME                                            READY   AGE     CONTAINERS   IMAGES
+statefulset.apps/tradingcore-kafka-controller   3/3     9m35s   kafka        docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10
+
+NAME                                                REFERENCE                  TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/order-service   Deployment/order-service   cpu: 36%/60%   2         5         2          9m35s
+
+NAME                                STATUS     COMPLETIONS   DURATION   AGE     CONTAINERS   IMAGES                                                                SELECTOR
+job.batch/tradingcore-bootstrap-1   Complete   1/1           61s        9m35s   schemas      k3d-tradingcore-registry:5054/tradingcore-events:4006851-1796405581   batch.kubernetes.io/controller-uid=d2eb37f9-792e-4a8b-a4a5-af12173448a8
+
+NAME                                                      MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/api-gateway                    1               N/A               1                     9m36s
+poddisruptionbudget.policy/order-service                  1               N/A               1                     9m36s
+poddisruptionbudget.policy/payment-service                1               N/A               1                     9m36s
+poddisruptionbudget.policy/tradingcore-kafka-broker       N/A             1                 0                     9m36s
+poddisruptionbudget.policy/tradingcore-kafka-controller   N/A             1                 1                     9m36s
+
+NAME                                    CLASS     HOSTS       ADDRESS      PORTS   AGE
+ingress.networking.k8s.io/tradingcore   traefik   api.local   172.18.0.3   80      9m35s
